@@ -1,0 +1,26 @@
+{
+  "rules": {
+    ".read": "auth != null && (auth.uid === 'beiDL2g8z9Umpj2q55Q9VPRaXUV2' || auth.token.email === 'tara@gmail.com')",
+    ".write": "auth != null && (auth.uid === 'beiDL2g8z9Umpj2q55Q9VPRaXUV2' || auth.token.email === 'tara@gmail.com')",
+    "orders": {
+      ".read": "auth != null && (auth.uid === 'beiDL2g8z9Umpj2q55Q9VPRaXUV2' || auth.token.email === 'tara@gmail.com')",
+      ".indexOn": ["status", "order_date", "created_at"],
+      "$orderId": {
+        ".read": "auth != null && (auth.uid === 'beiDL2g8z9Umpj2q55Q9VPRaXUV2' || auth.token.email === 'tara@gmail.com')",
+        ".write": "auth != null && (auth.uid === 'beiDL2g8z9Umpj2q55Q9VPRaXUV2' || auth.token.email === 'tara@gmail.com') || (!data.exists() && newData.exists())"
+      }
+    },
+    "settings": {
+      ".read": "auth != null && (auth.uid === 'beiDL2g8z9Umpj2q55Q9VPRaXUV2' || auth.token.email === 'tara@gmail.com')",
+      ".write": "auth != null && (auth.uid === 'beiDL2g8z9Umpj2q55Q9VPRaXUV2' || auth.token.email === 'tara@gmail.com')"
+    },
+    "webhookEvents": {
+      ".read": "auth != null && (auth.uid === 'beiDL2g8z9Umpj2q55Q9VPRaXUV2' || auth.token.email === 'tara@gmail.com')",
+      ".write": "auth != null && (auth.uid === 'beiDL2g8z9Umpj2q55Q9VPRaXUV2' || auth.token.email === 'tara@gmail.com')"
+    },
+    "idempotencyLocks": {
+      ".read": "auth != null && (auth.uid === 'beiDL2g8z9Umpj2q55Q9VPRaXUV2' || auth.token.email === 'tara@gmail.com')",
+      ".write": "auth != null && (auth.uid === 'beiDL2g8z9Umpj2q55Q9VPRaXUV2' || auth.token.email === 'tara@gmail.com')"
+    }
+  }
+}
