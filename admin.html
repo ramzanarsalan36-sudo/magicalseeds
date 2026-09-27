@@ -1278,6 +1278,9 @@
                     } else if (status === 'CANCELLED') {
                         paymentBadge = `<span class="px-2 py-0.5 rounded text-[10px] font-semibold bg-gray-100 text-gray-600">Online (Cancelled)</span>`;
                         shippingDisplay = `<span class="text-[10px] text-rose-700 font-semibold">Cancelled</span>`;
+                    } else if (status === 'PAYMENT_FAILED' || paymentStatus === 'FAILED') {
+                        paymentBadge = `<span class="px-2 py-0.5 rounded text-[10px] font-bold bg-rose-100 text-rose-800 border border-rose-300 flex items-center gap-1"><i class="fa-solid fa-circle-xmark text-[9px]"></i> Payment Failed</span>`;
+                        shippingDisplay = `<span class="text-[10px] text-rose-600 font-medium">Gateway Declined</span>`;
                     } else {
                         paymentBadge = `<span class="px-2 py-0.5 rounded text-[10px] font-bold bg-amber-50 text-amber-700 border border-amber-200">⏳ Payment Pending</span>`;
                         shippingDisplay = `<span class="text-[10px] font-semibold text-gray-400">Awaiting Online Payment</span>`;

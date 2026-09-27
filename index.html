@@ -2037,6 +2037,46 @@
         startOtpCountdown(30);
       } else {
         // Online Payment Flow (Razorpay)
+        const onlineOrderId = `MS-${Date.now().toString().slice(-6)}`;
+        const preOrderPayload = {
+          order_id: onlineOrderId,
+          created_at: new Date().toISOString(),
+          product: {
+            name: "Magical Seeds (6-in-1 Mixed Superfood Seeds)",
+            quantity: 1,
+            tier: tier.title,
+            pack_size: tier.weight,
+            sku: `MAGICAL-SEEDS-${tier.weight.toUpperCase()}`
+          },
+          items: [
+            {
+              name: `Magical Seeds (${tier.title})`,
+              quantity: 1,
+              price: total,
+              sku: `MAGICAL-SEEDS-${tier.weight.toUpperCase()}`
+            }
+          ],
+          pricing: {
+            total: total,
+            method: "ONLINE_PREPAID"
+          },
+          paymentMethod: "online",
+          payment: {
+            provider: "razorpay",
+            method: "ONLINE",
+            status: "PENDING"
+          },
+          customer: {
+            name: name,
+            phone: phone,
+            address: `${house}, ${area}, ${cityState} - ${pincode}`
+          },
+          status: "PAYMENT_PENDING"
+        };
+
+        // Pre-save order to database so admin dashboard immediately captures the lead
+        saveOrderToDatabase(preOrderPayload).catch(() => {});
+
         const options = {
           key: "rzp_test_Th6Nto2sVfzsSu",
           amount: total * 100, // in paise
@@ -2044,6 +2084,11 @@
           name: "Magical Seeds",
           description: `Magical Seeds (${tier.title})`,
           image: "./image/product_hero_pack.png",
+          notes: {
+            order_id: onlineOrderId,
+            name: name,
+            phone: phone
+          },
           prefill: {
             name: name,
             contact: phone
@@ -2051,38 +2096,53 @@
           theme: {
             color: "#0c5836"
           },
+          modal: {
+            ondismiss: function () {
+              console.log("Razorpay checkout modal closed by user.");
+            }
+          },
           handler: async function (response) {
-            const orderPayload = {
-              order_id: `MS-${Date.now().toString().slice(-6)}`,
-              created_at: new Date().toISOString(),
+            const paidPayload = {
+              ...preOrderPayload,
               payment_id: response.razorpay_payment_id,
-              product: {
-                name: "Magical Seeds (6-in-1 Mixed Superfood Seeds)",
-                quantity: selectedQty,
-                tier: tier.title
-              },
-              pricing: {
-                total: total,
-                method: "ONLINE_PREPAID"
-              },
-              customer: {
-                name: name,
-                phone: phone,
-                address: `${house}, ${area}, ${cityState} - ${pincode}`
+              payment: {
+                provider: "razorpay",
+                method: "ONLINE",
+                status: "CAPTURED",
+                payment_id: response.razorpay_payment_id
               },
               status: "PAID"
             };
 
-            await saveOrderToDatabase(orderPayload);
+            await saveOrderToDatabase(paidPayload);
             const waMsg = `🌱 *MAGICAL SEEDS - PAYMENT RECEIVED & CONFIRMED!* 🌱\n` +
-              `Order ID: ${orderPayload.order_id}\nAmount Paid: ₹${total} (Prepaid)\nItems: ${tier.title}\nThank you!`;
-            await sendWhatsAppAlert(phone, waMsg);
-            showOrderSuccess(orderPayload, waMsg);
+              `Order ID: ${paidPayload.order_id}\nAmount Paid: ₹${total} (Prepaid)\nItems: ${tier.title}\nThank you!`;
+            sendWhatsAppAlert(phone, waMsg).catch(() => {});
+            showOrderSuccess(paidPayload, waMsg);
           }
         };
 
         try {
           const rzp = new Razorpay(options);
+          rzp.on("payment.failed", async function (response) {
+            console.warn("Razorpay payment failed:", response.error);
+            const failedPayload = {
+              ...preOrderPayload,
+              payment: {
+                provider: "razorpay",
+                method: "ONLINE",
+                status: "FAILED",
+                payment_id: response.error?.metadata?.payment_id || "",
+                error_code: response.error?.code || "PAYMENT_FAILED",
+                error_description: response.error?.description || "Payment failed at gateway",
+                error_reason: response.error?.reason || "declined"
+              },
+              status: "PAYMENT_FAILED"
+            };
+
+            await saveOrderToDatabase(failedPayload);
+            alert("Payment Failed: " + (response.error?.description || "Your payment could not be processed. Please try again or choose Cash on Delivery."));
+          });
           rzp.open();
         } catch (err) {
           alert("Payment gateway loading error. Please choose Cash on Delivery.");
