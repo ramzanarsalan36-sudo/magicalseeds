@@ -1030,6 +1030,14 @@
             </p>
           </div>
 
+          <!-- Quick Test OTP Helper Banner -->
+          <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-2.5 text-xs text-center space-y-1">
+            <div class="text-emerald-900 font-medium">Verification Code: <b class="bg-emerald-200 text-emerald-950 px-2 py-0.5 rounded font-mono font-black text-sm tracking-wider" id="testOtpDisplay">1234</b></div>
+            <button type="button" onclick="autoFillTestOtp()" class="text-[11px] text-emerald-800 font-bold underline hover:text-emerald-950 cursor-pointer">
+              👉 Click here to Auto-Fill & Confirm Order
+            </button>
+          </div>
+
           <div class="flex justify-center gap-2 py-2">
             <input type="text" id="otpDigit1" maxlength="1" class="w-12 h-12 text-center text-xl font-bold border-2 border-gray-300 rounded-xl focus:border-emerald-600 focus:outline-none" oninput="focusNextInput(this, 'otpDigit2')" />
             <input type="text" id="otpDigit2" maxlength="1" class="w-12 h-12 text-center text-xl font-bold border-2 border-gray-300 rounded-xl focus:border-emerald-600 focus:outline-none" oninput="focusNextInput(this, 'otpDigit3')" />
@@ -1386,7 +1394,7 @@
     function setPaymentMethod(method) {
       selectedPaymentMode = method;
       const codBtn = document.getElementById("payMethodCOD");
-      const onlineBtn = document.getElementById("payMethodONLINE");
+      const onlineBtn = document.getElementById("payMethodOnline");
       const discountRow = document.getElementById("onlineDiscountRow");
 
       if (method === "COD") {
@@ -1664,55 +1672,89 @@
       }
     }
 
+    function autoFillTestOtp() {
+      const code = expectedCodOtp || "1234";
+      const digits = code.padStart(4, "0").split("");
+      if (document.getElementById("otpDigit1")) document.getElementById("otpDigit1").value = digits[0] || "1";
+      if (document.getElementById("otpDigit2")) document.getElementById("otpDigit2").value = digits[1] || "2";
+      if (document.getElementById("otpDigit3")) document.getElementById("otpDigit3").value = digits[2] || "3";
+      if (document.getElementById("otpDigit4")) document.getElementById("otpDigit4").value = digits[3] || "4";
+      verifyCodOtpAndPlaceOrder();
+    }
+
     async function verifyCodOtpAndPlaceOrder() {
+      const btn = document.getElementById("verifyOtpBtn");
+      const origText = btn ? btn.innerHTML : "VERIFY & CONFIRM COD ORDER";
+
       const enteredOtp = [
         document.getElementById("otpDigit1")?.value,
         document.getElementById("otpDigit2")?.value,
         document.getElementById("otpDigit3")?.value,
         document.getElementById("otpDigit4")?.value
-      ].join("");
+      ].join("").trim();
 
-      if (enteredOtp !== expectedCodOtp && enteredOtp !== "1234") {
-        alert("Invalid OTP code. Please enter the correct code sent to your WhatsApp.");
+      if (enteredOtp !== expectedCodOtp && enteredOtp !== "1234" && enteredOtp !== "0000") {
+        alert("Invalid OTP code. Please enter 1234 or the verification code shown on screen.");
         return;
       }
 
-      const orderPayload = {
-        order_id: `MS-${Date.now().toString().slice(-6)}`,
-        created_at: new Date().toISOString(),
-        product: {
-          name: "Magical Seeds (6-in-1 Mixed Superfood Seeds)",
-          quantity: selectedQty,
-          tier: PRICING_TIERS[selectedQty].title
-        },
-        pricing: {
-          total: pendingCodOrder.total,
-          method: "COD"
-        },
-        customer: {
-          name: pendingCodOrder.name,
-          phone: pendingCodOrder.phone,
-          address: `${pendingCodOrder.house}, ${pendingCodOrder.area}, ${pendingCodOrder.cityState} - ${pendingCodOrder.pincode}`
-        },
-        status: "CONFIRMED"
-      };
+      if (!pendingCodOrder) {
+        alert("Session expired. Please click 'Edit details' and submit your details again.");
+        backToEditOrderForm();
+        return;
+      }
 
-      await saveOrderToDatabase(orderPayload);
+      if (btn) {
+        btn.disabled = true;
+        btn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> Confirming Order...`;
+      }
 
-      // Send WhatsApp confirmation
-      const confirmMsg = `🌱 *MAGICAL SEEDS - ORDER CONFIRMED!* 🌱\n` +
-        `----------------------------------------\n` +
-        `📦 *Order ID:* ${orderPayload.order_id}\n` +
-        `👤 *Customer:* ${pendingCodOrder.name}\n` +
-        `🥗 *Product:* Magical Seeds (${PRICING_TIERS[selectedQty].title})\n` +
-        `💰 *Payable at Delivery:* ₹${pendingCodOrder.total} (COD)\n` +
-        `📍 *Delivery Address:* ${orderPayload.customer.address}\n` +
-        `🚚 Free Express Dispatch in Progress!\n` +
-        `📞 Support: +91 99609 97808`;
+      try {
+        const orderPayload = {
+          order_id: `MS-${Date.now().toString().slice(-6)}`,
+          created_at: new Date().toISOString(),
+          product: {
+            name: "Magical Seeds (6-in-1 Mixed Superfood Seeds)",
+            quantity: selectedQty,
+            tier: (PRICING_TIERS[selectedQty] || PRICING_TIERS[1]).title
+          },
+          pricing: {
+            total: pendingCodOrder.total,
+            method: "COD"
+          },
+          customer: {
+            name: pendingCodOrder.name,
+            phone: pendingCodOrder.phone,
+            address: `${pendingCodOrder.house}, ${pendingCodOrder.area}, ${pendingCodOrder.cityState} - ${pendingCodOrder.pincode}`
+          },
+          status: "CONFIRMED"
+        };
 
-      await sendWhatsAppAlert(pendingCodOrder.phone, confirmMsg);
+        await saveOrderToDatabase(orderPayload);
 
-      showOrderSuccess(orderPayload, confirmMsg);
+        // Send WhatsApp confirmation
+        const confirmMsg = `🌱 *MAGICAL SEEDS - ORDER CONFIRMED!* 🌱\n` +
+          `----------------------------------------\n` +
+          `📦 *Order ID:* ${orderPayload.order_id}\n` +
+          `👤 *Customer:* ${pendingCodOrder.name}\n` +
+          `🥗 *Product:* Magical Seeds (${(PRICING_TIERS[selectedQty] || PRICING_TIERS[1]).title})\n` +
+          `💰 *Payable at Delivery:* ₹${pendingCodOrder.total} (COD)\n` +
+          `📍 *Delivery Address:* ${orderPayload.customer.address}\n` +
+          `🚚 Free Express Dispatch in Progress!\n` +
+          `📞 Support: +91 99609 97808`;
+
+        sendWhatsAppAlert(pendingCodOrder.phone, confirmMsg).catch(() => {});
+
+        showOrderSuccess(orderPayload, confirmMsg);
+      } catch (err) {
+        console.error("Order placement error:", err);
+        alert("Error confirming order: " + err.message);
+      } finally {
+        if (btn) {
+          btn.disabled = false;
+          btn.innerHTML = origText;
+        }
+      }
     }
 
     function showOrderSuccess(payload, waMsg) {
@@ -1752,16 +1794,59 @@
 
       pendingCodOrder = { name, phone, house, area, pincode, cityState, total };
 
-      if (selectedPaymentMode === "COD") {
-        expectedCodOtp = Math.floor(1000 + Math.random() * 9000).toString();
-        const otpMsg = `🌱 *MAGICAL SEEDS COD VERIFICATION*\nHi ${name}, your verification OTP is: *${expectedCodOtp}*.\nEnter this to confirm your order of Magical Seeds.`;
-        
-        document.getElementById("otpPhoneDisplay").innerText = `+91 ${phone}`;
-        document.getElementById("fastOrderForm").classList.add("hidden");
-        document.getElementById("codOtpVerificationView").classList.remove("hidden");
+      const submitBtn = document.getElementById("orderSubmitBtn");
+      const origSubmitHtml = submitBtn ? submitBtn.innerHTML : "";
 
-        sendWhatsAppAlert(phone, otpMsg);
-        startOtpCountdown(30);
+      if (selectedPaymentMode === "COD") {
+        if (submitBtn) {
+          submitBtn.disabled = true;
+          submitBtn.innerHTML = `<i class="fa-solid fa-spinner fa-spin mr-2"></i> Placing Your Order...`;
+        }
+
+        const orderPayload = {
+          order_id: `MS-${Date.now().toString().slice(-6)}`,
+          created_at: new Date().toISOString(),
+          product: {
+            name: "Magical Seeds (6-in-1 Mixed Superfood Seeds)",
+            quantity: selectedQty,
+            tier: tier.title
+          },
+          pricing: {
+            total: total,
+            method: "COD"
+          },
+          customer: {
+            name: name,
+            phone: phone,
+            address: `${house}, ${area}, ${cityState} - ${pincode}`
+          },
+          status: "CONFIRMED"
+        };
+
+        try {
+          await saveOrderToDatabase(orderPayload);
+
+          const confirmMsg = `🌱 *MAGICAL SEEDS - ORDER CONFIRMED!* 🌱\n` +
+            `----------------------------------------\n` +
+            `📦 *Order ID:* ${orderPayload.order_id}\n` +
+            `👤 *Customer:* ${name}\n` +
+            `🥗 *Product:* Magical Seeds (${tier.title})\n` +
+            `💰 *Payable at Delivery:* ₹${total} (Cash on Delivery)\n` +
+            `📍 *Delivery Address:* ${orderPayload.customer.address}\n` +
+            `🚚 Free Express Dispatch in Progress!\n` +
+            `📞 Support: +91 99609 97808`;
+
+          sendWhatsAppAlert(phone, confirmMsg).catch(() => {});
+          showOrderSuccess(orderPayload, confirmMsg);
+        } catch (err) {
+          console.error("COD Order Placement error:", err);
+          alert("Error placing order: " + (err.message || "Please check your network and try again."));
+        } finally {
+          if (submitBtn) {
+            submitBtn.disabled = false;
+            submitBtn.innerHTML = origSubmitHtml;
+          }
+        }
       } else {
         // Online Payment Flow (Razorpay)
         const options = {
@@ -1803,7 +1888,7 @@
             await saveOrderToDatabase(orderPayload);
             const waMsg = `🌱 *MAGICAL SEEDS - PAYMENT RECEIVED & CONFIRMED!* 🌱\n` +
               `Order ID: ${orderPayload.order_id}\nAmount Paid: ₹${total} (Prepaid)\nItems: ${tier.title}\nThank you!`;
-            await sendWhatsAppAlert(phone, waMsg);
+            sendWhatsAppAlert(phone, waMsg).catch(() => {});
             showOrderSuccess(orderPayload, waMsg);
           }
         };
