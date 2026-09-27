@@ -1861,17 +1861,20 @@
       }
     }
 
+    let isSubmittingCodOrder = false;
+
     function checkAndAutoSubmitOtp() {
       const o1 = document.getElementById("otpDigit1")?.value || "";
       const o2 = document.getElementById("otpDigit2")?.value || "";
       const o3 = document.getElementById("otpDigit3")?.value || "";
       const o4 = document.getElementById("otpDigit4")?.value || "";
-      if (o1 && o2 && o3 && o4) {
+      if (o1 && o2 && o3 && o4 && !isSubmittingCodOrder) {
         verifyCodOtpAndPlaceOrder();
       }
     }
 
     function autoFillTestOtp() {
+      if (isSubmittingCodOrder) return;
       const code = expectedCodOtp || "1234";
       const digits = code.padStart(4, "0").split("");
       if (document.getElementById("otpDigit1")) document.getElementById("otpDigit1").value = digits[0] || "1";
@@ -1882,6 +1885,8 @@
     }
 
     async function verifyCodOtpAndPlaceOrder() {
+      if (isSubmittingCodOrder) return;
+
       const btn = document.getElementById("verifyOtpBtn");
       const origText = btn ? btn.innerHTML : "VERIFY & CONFIRM COD ORDER";
 
@@ -1903,23 +1908,41 @@
         return;
       }
 
+      isSubmittingCodOrder = true;
       if (btn) {
         btn.disabled = true;
         btn.innerHTML = `<i class="fa-solid fa-spinner fa-spin mr-2"></i> Confirming Order...`;
       }
 
       try {
+        const tier = PRICING_TIERS[selectedQty] || PRICING_TIERS[1];
         const orderPayload = {
           order_id: `MS-${Date.now().toString().slice(-6)}`,
           created_at: new Date().toISOString(),
           product: {
             name: "Magical Seeds (6-in-1 Mixed Superfood Seeds)",
-            quantity: selectedQty,
-            tier: (PRICING_TIERS[selectedQty] || PRICING_TIERS[1]).title
+            quantity: 1,
+            tier: tier.title,
+            pack_size: tier.weight,
+            sku: `MAGICAL-SEEDS-${tier.weight.toUpperCase()}`
           },
+          items: [
+            {
+              name: `Magical Seeds (${tier.title})`,
+              quantity: 1,
+              price: pendingCodOrder.total,
+              sku: `MAGICAL-SEEDS-${tier.weight.toUpperCase()}`
+            }
+          ],
           pricing: {
             total: pendingCodOrder.total,
             method: "COD"
+          },
+          paymentMethod: "cod",
+          payment: {
+            method: "COD",
+            provider: "cod",
+            status: "COD_PENDING"
           },
           customer: {
             name: pendingCodOrder.name,
@@ -1936,7 +1959,7 @@
           `----------------------------------------\n` +
           `📦 *Order ID:* ${orderPayload.order_id}\n` +
           `👤 *Customer:* ${pendingCodOrder.name}\n` +
-          `🥗 *Product:* Magical Seeds (${(PRICING_TIERS[selectedQty] || PRICING_TIERS[1]).title})\n` +
+          `🥗 *Product:* Magical Seeds (${tier.title})\n` +
           `💰 *Payable at Delivery:* ₹${pendingCodOrder.total} (COD)\n` +
           `📍 *Delivery Address:* ${orderPayload.customer.address}\n` +
           `🚚 Free Express Dispatch in Progress!\n` +
@@ -1953,6 +1976,7 @@
           btn.disabled = false;
           btn.innerHTML = origText;
         }
+        setTimeout(() => { isSubmittingCodOrder = false; }, 3000);
       }
     }
 

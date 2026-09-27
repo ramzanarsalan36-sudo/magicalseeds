@@ -763,7 +763,15 @@
         // Robust COD Payment Method Detection Helper
         function getOrderIsCod(order) {
             if (!order) return false;
-            const prov = String(order.payment?.provider || order.payment?.method || order.paymentMethod || order.payment_method || '').toLowerCase();
+            const prov = String(
+                order.payment?.provider || 
+                order.payment?.method || 
+                order.pricing?.method || 
+                order.pricing?.payment_method || 
+                order.paymentMethod || 
+                order.payment_method || 
+                ''
+            ).toLowerCase();
             const hasCodCharge = (order.pricing?.codCharge || 0) > 0;
             const hasCodEvent = (order.events || []).some(e => String(e.event || '').toLowerCase().includes('cod'));
             const status = String(order.status || '').toLowerCase();
@@ -1012,17 +1020,23 @@
                     const fbRes = await fetch(`https://magicalseeds-cd2e8-default-rtdb.firebaseio.com/orders.json`);
                     if (fbRes.ok) {
                         const rawMap = await fbRes.json() || {};
-                        fetchedOrders = Object.values(rawMap).map(o => ({
-                            orderId: o.order_id || o.orderId,
-                            createdAt: o.created_at || o.order_date,
-                            customer: o.customer || o.shipping_address || {},
-                            product: o.product || {},
-                            items: o.items || (o.product ? [{ name: o.product.name, quantity: o.product.quantity, price: o.product.unit_price }] : []),
-                            pricing: o.pricing || { total: o.product?.total_amount || 0 },
-                            payment: o.payment || {},
-                            shipping: o.shipping || {},
-                            status: (o.status || 'PENDING_COD').toUpperCase()
-                        })).sort((a, b) => new Date(b.createdAt || 0) - new Date(a.createdAt || 0));
+                        fetchedOrders = Object.values(rawMap).map(o => {
+                            const isCodOrder = String(o.pricing?.method || o.paymentMethod || o.payment?.method || o.payment?.provider || '').toUpperCase().includes('COD');
+                            const tierLabel = o.product?.tier || o.product?.pack_size || o.product?.name || 'Pack';
+                            const unitsCount = (o.items && o.items[0]?.quantity) ? o.items[0].quantity : 1;
+                            return {
+                                orderId: o.order_id || o.orderId,
+                                createdAt: o.created_at || o.order_date,
+                                customer: o.customer || o.shipping_address || {},
+                                product: o.product || {},
+                                items: o.items || [{ name: `Magical Seeds (${tierLabel})`, quantity: unitsCount, price: o.pricing?.total || o.product?.unit_price }],
+                                pricing: o.pricing || { total: o.product?.total_amount || 0 },
+                                payment: o.payment || (isCodOrder ? { method: 'COD', provider: 'cod', status: 'COD_PENDING' } : {}),
+                                paymentMethod: isCodOrder ? 'cod' : (o.paymentMethod || 'online'),
+                                shipping: o.shipping || {},
+                                status: (o.status || 'CONFIRMED').toUpperCase()
+                            };
+                        }).sort((a, b) => new Date(b.createdAt || 0) - new Date(a.createdAt || 0));
 
                         // Filter by status if selected
                         if (status !== 'all') {
