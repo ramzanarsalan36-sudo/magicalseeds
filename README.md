@@ -8,7 +8,7 @@ A high-converting, mobile-first e-commerce application for **Magical Seeds (6-in
 
 All credentials for the store are centralized in [`worker.js`](file:///c:/Users/smart/OneDrive/Desktop/web%20project/magical.seeds/worker.js) in the top `CONFIG` object, with optional Cloudflare environment variable overrides:
 
-- **Store Branding**: Magical Seeds (`+91 93735 58722`)
+- **Store Branding**: Magical Seeds (`+91 99609 97808`)
 - **Active Payment Gateway**: `razorpay` (Easily switchable to `cashfree` anytime)
 - **Firebase Project ID**: `magicalseeds-cd2e8`
 - **Firebase Realtime Database**: `https://magicalseeds-cd2e8-default-rtdb.firebaseio.com`

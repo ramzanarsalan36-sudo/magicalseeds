@@ -1684,7 +1684,7 @@
         `💰 *Payable at Delivery:* ₹${pendingCodOrder.total} (COD)\n` +
         `📍 *Delivery Address:* ${orderPayload.customer.address}\n` +
         `🚚 Free Express Dispatch in Progress!\n` +
-        `📞 Support: +91 93735 58722`;
+        `📞 Support: +91 99609 97808`;
 
       await sendWhatsAppAlert(pendingCodOrder.phone, confirmMsg);
 
@@ -1702,7 +1702,7 @@
 
       const waLink = document.getElementById("whatsappTrackingLink");
       if (waLink) {
-        waLink.href = `https://wa.me/919373558722?text=${encodeURIComponent(waMsg)}`;
+        waLink.href = `https://wa.me/919960997808?text=${encodeURIComponent(waMsg)}`;
       }
     }
 

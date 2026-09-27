@@ -136,11 +136,11 @@
                         <i class="fa-solid fa-arrow-up-right-from-square text-indigo-600 text-xs"></i>
                         <span>Storefront</span>
                     </a>
-                    <a href="tel:+919970347703" class="px-3 py-1.5 rounded-lg bg-indigo-50 text-indigo-800 font-bold hover:bg-indigo-100 transition-colors flex items-center gap-1.5 border border-indigo-100">
+                    <a href="tel:+919960997808" class="px-3 py-1.5 rounded-lg bg-indigo-50 text-indigo-800 font-bold hover:bg-indigo-100 transition-colors flex items-center gap-1.5 border border-indigo-100">
                         <i class="fa-solid fa-phone text-indigo-600 text-xs"></i>
-                        <span>+91 99703 47703</span>
+                        <span>+91 99609 97808</span>
                     </a>
-                    <a href="https://wa.me/919970347703" target="_blank" class="px-3 py-1.5 rounded-lg bg-emerald-50 text-emerald-800 font-bold hover:bg-emerald-100 transition-colors flex items-center gap-1.5 border border-emerald-200">
+                    <a href="https://wa.me/919960997808" target="_blank" class="px-3 py-1.5 rounded-lg bg-emerald-50 text-emerald-800 font-bold hover:bg-emerald-100 transition-colors flex items-center gap-1.5 border border-emerald-200">
                         <i class="fa-brands fa-whatsapp text-emerald-600 text-xs"></i>
                         <span>WhatsApp</span>
                     </a>
@@ -1787,19 +1787,19 @@
         let savedWhatsAppTemplates = {};
 
         const DEFAULT_WHATSAPP_TEMPLATES = {
-            order_accepted: `Assalamu Alaikum! Your order from Empire Global Herbal Science for {itemsText} has been confirmed. Estimated delivery date: {estDeliveryDate}, Insha Allah! 🌿✨\n\n*Order Summary:*\n📋 *Order ID:* #{orderId}\n💰 *Total Amount:* *{totalAmount}* ({paymentMethodText})\n📍 *Delivery Address:* {deliveryAddress}\n📞 *Customer Helpline:* +91 83294 94445`,
+            order_accepted: `Assalamu Alaikum! Your order from Magical Seeds for {itemsText} has been confirmed. Estimated delivery date: {estDeliveryDate}! 🌿✨\n\n*Order Summary:*\n📋 *Order ID:* #{orderId}\n💰 *Total Amount:* *{totalAmount}* ({paymentMethodText})\n📍 *Delivery Address:* {deliveryAddress}\n📞 *Customer Helpline:* +91 99609 97808`,
 
-            payment_link: `Assalamu Alaikum *{customerName}*! 🌿\n\nYour order (*#{orderId}*) for *{itemsText}* (Total: *{totalAmount}*) at *Empire Global Herbal Science* is reserved.\n\nPlease complete payment below for express dispatch:\n👉 {orderUrl}\n\n📞 *Call / WhatsApp Helpline:* +91 83294 94445\n\nRegards,\n*Aab-E-Hayat Team*`,
+            payment_link: `Assalamu Alaikum *{customerName}*! 🌿\n\nYour order (*#{orderId}*) for *{itemsText}* (Total: *{totalAmount}*) at *Magical Seeds* is reserved.\n\nPlease complete payment below for express dispatch:\n👉 {orderUrl}\n\n📞 *Call / WhatsApp Helpline:* +91 99609 97808\n\nRegards,\n*Magical Seeds Team*`,
 
-            payment_pending_cod: `Assalamu Alaikum *{customerName}*! 🌿\n\nWe noticed your online payment for order (*#{orderId}*) for *{itemsText}* (Total: *{totalAmount}*) was not completed.\n\n💡 *Would you like us to switch your order to Cash on Delivery (COD) and deliver it directly to your address?*\n\n📍 *Delivery Address:* {deliveryAddress}\n🗓️ *Estimated Delivery:* {estDeliveryDate}\n\n👉 Please reply *YES* to dispatch via Cash on Delivery 🚚\n📞 *Call to confirm:* +91 83294 94445\n\nRegards,\n*Aab-E-Hayat Team*`,
+            payment_pending_cod: `Assalamu Alaikum *{customerName}*! 🌿\n\nWe noticed your online payment for order (*#{orderId}*) for *{itemsText}* (Total: *{totalAmount}*) was not completed.\n\n💡 *Would you like us to switch your order to Cash on Delivery (COD) and deliver it directly to your address?*\n\n📍 *Delivery Address:* {deliveryAddress}\n🗓️ *Estimated Delivery:* {estDeliveryDate}\n\n👉 Please reply *YES* to dispatch via Cash on Delivery 🚚\n📞 *Call to confirm:* +91 99609 97808\n\nRegards,\n*Magical Seeds Team*`,
 
-            shipped: `Assalamu Alaikum *{customerName}*! 🌿\n\nGreat news! Your order (*#{orderId}*) for *{itemsText}* has been dispatched via *{courier}* 🚚\n\n📦 *Tracking AWB:* *{awb}*\n🗓️ *Estimated Delivery:* *{estDeliveryDate}*\n🔗 *Track Live:* {orderUrl}\n📞 *Support Helpline:* +91 83294 94445\n\nRegards,\n*Empire Global Herbal Science*`,
+            shipped: `Assalamu Alaikum *{customerName}*! 🌿\n\nGreat news! Your order (*#{orderId}*) for *{itemsText}* has been dispatched via *{courier}* 🚚\n\n📦 *Tracking AWB:* *{awb}*\n🗓️ *Estimated Delivery:* *{estDeliveryDate}*\n🔗 *Track Live:* {orderUrl}\n📞 *Support Helpline:* +91 99609 97808\n\nRegards,\n*Magical Seeds*`,
 
-            cod_followup: `Assalamu Alaikum *{customerName}*! 🌿\n\nYour Cash on Delivery order (*#{orderId}*) for *{itemsText}* (Total: *{totalAmount}*) is ready to be dispatched to *{city}*.\n\n👉 Please reply *YES* to confirm this order for immediate dispatch! 🚚\n📞 *Or call to confirm:* +91 83294 94445\n\nRegards,\n*Aab-E-Hayat Team*`,
+            cod_followup: `Assalamu Alaikum *{customerName}*! 🌿\n\nYour Cash on Delivery order (*#{orderId}*) for *{itemsText}* (Total: *{totalAmount}*) is ready to be dispatched to *{city}*.\n\n👉 Please reply *YES* to confirm this order for immediate dispatch! 🚚\n📞 *Or call to confirm:* +91 99609 97808\n\nRegards,\n*Magical Seeds Team*`,
 
-            delivered: `Assalamu Alaikum *{customerName}*! 🌿\n\nYour order (*#{orderId}*) of *Aab-E-Hayat Botanical Juice* has been delivered! 🎉\n\nEnjoy 15ml to 20ml daily with water for refreshing natural goodness.\n📞 *Customer Helpline:* +91 83294 94445\n\nRegards,\n*Empire Global Herbal Science*`,
+            delivered: `Assalamu Alaikum *{customerName}*! 🌿\n\nYour order (*#{orderId}*) of *Magical Seeds* has been delivered! 🎉\n\nEnjoy pure natural superfood goodness daily.\n📞 *Customer Helpline:* +91 99609 97808\n\nRegards,\n*Magical Seeds*`,
 
-            custom: `Assalamu Alaikum *{customerName}*! 🌿\n\nRegarding your order (*#{orderId}*) of Aab-E-Hayat Juice from Empire Global Herbal Science:\n\n📞 *Customer Care:* +91 83294 94445\n\nRegards,\n*Aab-E-Hayat Team*`
+            custom: `Assalamu Alaikum *{customerName}*! 🌿\n\nRegarding your order (*#{orderId}*) of Magical Seeds:\n\n📞 *Customer Care:* +91 99609 97808\n\nRegards,\n*Magical Seeds Team*`
         };
 
         async function loadWhatsAppTemplatesFromFirebase() {
@@ -1870,7 +1870,7 @@
                 .replace(/{orderUrl}/g, orderUrl)
                 .replace(/{courier}/g, courier)
                 .replace(/{awb}/g, awb)
-                .replace(/{helplinePhone}/g, '+91 99703 47703');
+                .replace(/{helplinePhone}/g, '+91 99609 97808');
 
             return msg;
         }
