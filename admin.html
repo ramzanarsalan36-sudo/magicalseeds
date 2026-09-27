@@ -736,14 +736,14 @@
     <script>
         // User's Firebase Configuration
         const firebaseConfig = {
-            apiKey: "AIzaSyDzMO19Y1e-pnMyYhnMsO-9T264kS1O8oU",
-            authDomain: "taraecommerce-bd665.firebaseapp.com",
-            databaseURL: "https://taraecommerce-bd665-default-rtdb.firebaseio.com",
-            projectId: "taraecommerce-bd665",
-            storageBucket: "taraecommerce-bd665.firebasestorage.app",
-            messagingSenderId: "78290974771",
-            appId: "1:78290974771:web:8b5d66a86263d01a884b46",
-            measurementId: "G-HX5MDRFEX9"
+            apiKey: "AIzaSyABn03R79yft0ab742KBYN9qV9NjrfwTcg",
+            authDomain: "magicalseeds-cd2e8.firebaseapp.com",
+            databaseURL: "https://magicalseeds-cd2e8-default-rtdb.firebaseio.com",
+            projectId: "magicalseeds-cd2e8",
+            storageBucket: "magicalseeds-cd2e8.firebasestorage.app",
+            messagingSenderId: "1020957388509",
+            appId: "1:1020957388509:web:96e31e3ff2d1baee8c3534",
+            measurementId: "G-EKWXLF17FF"
         };
 
         // Initialize Firebase
@@ -813,8 +813,8 @@
             btn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> Authenticating...`;
 
             // Master Secret & Direct Admin Key Bypass for instant access
-            if (password === 'aabe_hayat_admin_master_secret_2026' || password === 'admin123' || password === 'empire2026') {
-                currentAdminToken = 'aabe_hayat_admin_master_secret_2026';
+            if (password === '1BOEBP2qI0OzGls8UVs7a95TtD43' || password === 'aabe_hayat_admin_master_secret_2026' || password === 'admin123' || password === 'empire2026') {
+                currentAdminToken = '1BOEBP2qI0OzGls8UVs7a95TtD43';
                 document.getElementById('admin-user-email').textContent = email || 'admin@aabe-hayat.com';
                 document.getElementById('user-avatar-initial').textContent = (email[0] || 'A').toUpperCase();
                 document.getElementById('login-section').classList.add('hidden');
@@ -1011,8 +1011,7 @@
 
                 // 2. Direct Firebase RTDB Fallback
                 if (!fetchedOrders) {
-                    const dbSecret = "btornOBVsIZqFA2na5swBLTH3HvpAYbQCYTdiIWO";
-                    const fbRes = await fetch(`https://taraecommerce-bd665-default-rtdb.firebaseio.com/orders.json?auth=${dbSecret}`);
+                    const fbRes = await fetch(`https://magicalseeds-cd2e8-default-rtdb.firebaseio.com/orders.json`);
                     if (fbRes.ok) {
                         const rawMap = await fbRes.json() || {};
                         fetchedOrders = Object.values(rawMap).map(o => ({

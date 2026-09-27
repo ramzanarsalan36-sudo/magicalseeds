@@ -1,74 +1,58 @@
-# ♨️ TARA Enterprises — Instant Water Heating Geyser (Official Store & Cloudflare Worker)
+# 🌱 Magical Seeds — Superfood Store & Cloudflare Worker Backend
 
-A high-converting, mobile-first single-product e-commerce application for **Instant Water Heating Geyser (Tara Enterprises 3L • 3.0 KW)**, backed by **Firebase Realtime Database**, **Shiprocket Logistics Auto-Push**, and **Razorpay & Cashfree Multi-Gateway Support** with a fast **Cloudflare Worker** serverless backend.
+A high-converting, mobile-first e-commerce application for **Magical Seeds (6-in-1 Mixed Superfood Seeds)**, backed by **Firebase Realtime Database**, **Shiprocket Logistics Auto-Push**, and **Razorpay & Cashfree Multi-Gateway Support** with a fast **Cloudflare Worker** serverless backend.
 
 ---
 
-## ⚡ Active Configuration
+## ⚡ Active Configuration & Credentials Overview
 
+All credentials for the store are centralized in [`worker.js`](file:///c:/Users/smart/OneDrive/Desktop/web%20project/magical.seeds/worker.js) in the top `CONFIG` object, with optional Cloudflare environment variable overrides:
+
+- **Store Branding**: Magical Seeds (`+91 93735 58722`)
 - **Active Payment Gateway**: `razorpay` (Easily switchable to `cashfree` anytime)
-- **Firebase Project ID**: `taraecommerce-bd665`
-- **Firebase Realtime Database**: `https://taraecommerce-bd665-default-rtdb.firebaseio.com`
+- **Firebase Project ID**: `magicalseeds-cd2e8`
+- **Firebase Realtime Database**: `https://magicalseeds-cd2e8-default-rtdb.firebaseio.com`
+- **Admin Auth UID**: `1BOEBP2qI0OzGls8UVs7a95TtD43`
 - **Shiprocket Account**: `tara472@gmail.com`
 - **Razorpay Key ID**: `rzp_live_TftfltJkKZaBIx`
+- **Razorpay Webhook Secret**: `rzp_tara_webhook_secret_2026`
+- **Evolution API (WhatsApp Alerts)**: `https://evo.infispark.in` (Instance: `aabe`)
+- **Admin Master Passwords**: `1BOEBP2qI0OzGls8UVs7a95TtD43`, `admin123`, `empire2026`
 
 ---
 
-## 🔄 Multi-Gateway Architecture (Switching between Razorpay & Cashfree)
+## 🚀 Cloudflare Worker Deployment (Quick Edit)
 
-Both payment gateways are fully coded and preserved in the codebase. To switch gateways for different clients or environments:
+1. Go to [Cloudflare Dashboard](https://dash.cloudflare.com/) → **Workers & Pages**.
+2. Click **Create Application** → **Create Worker** (e.g., name it `magical-seeds` or `tara`).
+3. Click **Deploy**.
+4. In the worker page, click **Edit code** (Quick Edit).
+5. Delete any existing template code, copy the entire contents of [`worker.js`](file:///c:/Users/smart/OneDrive/Desktop/web%20project/magical.seeds/worker.js), and paste it into the editor.
+6. Click **Save and Deploy**.
 
-### Option 1: Inside `worker.js`
-Update the `PAYMENT_GATEWAY` field in `DEFAULT_CONFIG`:
-```javascript
-// Set to 'razorpay' or 'cashfree'
-PAYMENT_GATEWAY: 'razorpay'
-```
-
-### Option 2: In Cloudflare Worker Dashboard
-Set an Environment Variable:
-- **Variable Name**: `PAYMENT_GATEWAY`
-- **Value**: `razorpay` or `cashfree`
-
-The frontend and backend automatically adapt and open the correct modal (Razorpay Checkout Modal or Cashfree Checkout Modal) without requiring code rewrites.
+*(Optional)* You can also set any credential as an Environment Variable under **Settings** → **Variables and Secrets** in the Cloudflare Dashboard.
 
 ---
 
-## 🔔 Razorpay Webhook Setup Guide
+## 🔔 Webhook Configuration
 
-To ensure orders are automatically confirmed, saved to Firebase RTDB, and pushed to Shiprocket when a customer pays online via Razorpay:
-
-### 1. Log in to Razorpay Dashboard
-Go to [Razorpay Dashboard](https://dashboard.razorpay.com/) and navigate to **Settings (or Account & Settings)** → **Webhooks**.
-
-### 2. Click "Add New Webhook"
-Fill in the following fields:
-
+### 1. Razorpay Webhooks
+In your [Razorpay Dashboard](https://dashboard.razorpay.com/) under **Settings** → **Webhooks**:
 - **Webhook URL**:
   ```
   https://<YOUR_WORKER_SUBDOMAIN>.workers.dev/api/webhooks/razorpay
   ```
-  *(Replace `<YOUR_WORKER_SUBDOMAIN>` with your Cloudflare Worker URL, e.g., `https://tara.infisparks.workers.dev/api/webhooks/razorpay`)*
-
 - **Secret**:
   ```
   rzp_tara_webhook_secret_2026
   ```
-  *(Or enter your custom secret and update `RAZORPAY_WEBHOOK_SECRET` in `worker.js` / Cloudflare env)*
-
-- **Active Events (Select these checkboxes)**:
+- **Active Events**:
   - `payment.captured`
   - `payment.authorized`
   - `payment.failed`
   - `order.paid`
 
-### 3. Save Webhook
-Click **Create Webhook**. Now, whenever an online payment is captured, Razorpay will automatically notify your Cloudflare Worker, confirm the order in Firebase Realtime Database, create a shipment on Shiprocket, and dispatch WhatsApp notifications!
-
----
-
-## 🚚 Shiprocket Logistics Webhook Setup
-
+### 2. Shiprocket Logistics Webhooks
 In your [Shiprocket Dashboard](https://app.shiprocket.in/) under **Settings** → **API** → **Webhooks**:
 - **Webhook URL**:
   ```
@@ -81,20 +65,34 @@ In your [Shiprocket Dashboard](https://app.shiprocket.in/) under **Settings** �
 ## 📂 Repository Structure
 
 ```
-tara/
+magical.seeds/
 ├── index.html              # Customer storefront & responsive checkout (Razorpay + Cashfree + COD OTP)
 ├── admin.html              # Admin dashboard for orders, tracking, statuses, and Shiprocket sync
-├── image/                  # Product image gallery
 ├── worker.js               # Cloudflare Worker serverless backend (APIs, RTDB REST, Gateways, Shiprocket)
 ├── database.rules.json     # Firebase Realtime Database security rules
-└── README.md               # Setup & webhook configuration guide
+├── README.md               # Setup & webhook configuration guide
+└── image/                  # Product image gallery & lifestyle banners
 ```
 
 ---
 
-## 🚀 Cloudflare Worker Deployment
+## 🛠️ API Endpoints in `worker.js`
 
-1. Go to [Cloudflare Dashboard](https://dash.cloudflare.com/) → **Workers & Pages**.
-2. Create or select your Worker (e.g., `tara`).
-3. Copy all code from [worker.js](file:///Volumes/CrucialX9/infispark_project/tara/worker.js) and paste it into the Cloudflare Worker Quick Edit editor.
-4. Click **Deploy / Save and Deploy**.
+| Method | Endpoint | Description |
+|---|---|---|
+| `GET` | `/api/health` | Service health & active gateway status |
+| `GET` | `/api/config` | Public store configuration & gateway public keys |
+| `POST` | `/api/orders` | Create or update customer order |
+| `POST` | `/api/payment/create` | Initiate Razorpay or Cashfree payment session |
+| `POST` | `/api/webhooks/razorpay` | Razorpay webhook (Captures payment, auto-pushes to Shiprocket, WhatsApp alert) |
+| `POST` | `/api/webhooks/shiprocket` | Shiprocket tracking updates |
+| `GET` | `/api/admin/orders` | Fetch orders list with real-time statistics (Revenue, Delivered, Counts) |
+| `POST` | `/api/admin/orders/:id/toggle-delivered` | 1-Click set or revert delivered status |
+| `POST` | `/api/admin/orders/:id/move-to-shiprocket` | Book shipment directly on Shiprocket |
+| `POST` | `/api/admin/orders/:id/change-product` | Update SKU, Quantity, Pricing, or Shipping fees |
+| `POST` | `/api/admin/orders/:id/cancel` | Cancel order and void Shiprocket shipment |
+| `DELETE`| `/api/admin/orders/:id` | Permanently delete order from Firebase |
+| `GET` | `/api/admin/whatsapp/templates` | Fetch custom WhatsApp message templates |
+| `POST` | `/api/admin/whatsapp/templates` | Save customized WhatsApp templates |
+| `GET` | `/api/shipments/:id/label` | Download/Redirect to Shiprocket shipping label |
+| `GET` | `/api/shipments/:id/invoice` | Download/Redirect to Shiprocket tax invoice |

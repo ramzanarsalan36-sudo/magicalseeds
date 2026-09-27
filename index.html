@@ -1509,13 +1509,14 @@
 
     // Verified Firebase Realtime Database
     const firebaseConfig = {
-      apiKey: "AIzaSyDzMO19Y1e-pnMyYhnMsO-9T264kS1O8oU",
-      authDomain: "taraecommerce-bd665.firebaseapp.com",
-      databaseURL: "https://taraecommerce-bd665-default-rtdb.firebaseio.com",
-      projectId: "taraecommerce-bd665",
-      storageBucket: "taraecommerce-bd665.firebasestorage.app",
-      messagingSenderId: "78290974771",
-      appId: "1:78290974771:web:8b5d66a86263d01a884b46"
+      apiKey: "AIzaSyABn03R79yft0ab742KBYN9qV9NjrfwTcg",
+      authDomain: "magicalseeds-cd2e8.firebaseapp.com",
+      databaseURL: "https://magicalseeds-cd2e8-default-rtdb.firebaseio.com",
+      projectId: "magicalseeds-cd2e8",
+      storageBucket: "magicalseeds-cd2e8.firebasestorage.app",
+      messagingSenderId: "1020957388509",
+      appId: "1:1020957388509:web:96e31e3ff2d1baee8c3534",
+      measurementId: "G-EKWXLF17FF"
     };
 
     let rtdb = null;
@@ -1544,8 +1545,7 @@
         }
       }
       try {
-        const secret = "btornOBVsIZqFA2na5swBLTH3HvpAYbQCYTdiIWO";
-        const rtdbUrl = `https://taraecommerce-bd665-default-rtdb.firebaseio.com/orders/${orderPayload.order_id}.json?auth=${secret}`;
+        const rtdbUrl = `https://magicalseeds-cd2e8-default-rtdb.firebaseio.com/orders/${orderPayload.order_id}.json`;
         await fetch(rtdbUrl, {
           method: 'PUT',
           headers: { 'Content-Type': 'application/json' },
