@@ -1,16 +1,16 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" class="h-full">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Aqua Solutions — Store Admin Dashboard</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Magical Seeds — Store Admin & Dispatch Dashboard</title>
 
-    <!-- Google Fonts: Inter -->
+    <!-- Google Fonts: Plus Jakarta Sans & Inter -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
 
-    <!-- FontAwesome & Tailwind -->
+    <!-- FontAwesome & Tailwind CSS -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
     <script src="https://cdn.tailwindcss.com"></script>
 
@@ -19,10 +19,8 @@
     <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
 
-    <!-- SheetJS (Excel .xlsx Export) -->
+    <!-- SheetJS (Excel .xlsx Export) & jsPDF -->
     <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
-
-    <!-- jsPDF & AutoTable (PDF Report Export) -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
 
@@ -31,20 +29,22 @@
             theme: {
                 extend: {
                     fontFamily: {
-                        sans: ['Inter', 'system-ui', 'sans-serif'],
+                        sans: ['"Plus Jakarta Sans"', 'Inter', 'system-ui', 'sans-serif'],
                     },
                     colors: {
                         brand: {
-                            50: '#EEF2FF',
-                            100: '#E0E7FF',
-                            500: '#6366F1',
-                            600: '#4F46E5',
-                            700: '#4338CA',
-                        },
-                        bgLight: '#F5F6F8',
-                        textPrimary: '#111827',
-                        textSecondary: '#6B7280',
-                        borderLight: '#E5E7EB',
+                            50: '#f0fdf4',
+                            100: '#dcfce7',
+                            200: '#bbf7d0',
+                            300: '#86efac',
+                            400: '#4ade80',
+                            500: '#22c55e',
+                            600: '#16a34a',
+                            700: '#15803d',
+                            800: '#0c5836',
+                            900: '#064e3b',
+                            950: '#022c22',
+                        }
                     }
                 }
             }
@@ -52,385 +52,424 @@
     </script>
 
     <style>
+        * {
+            font-family: 'Plus Jakarta Sans', 'Inter', system-ui, -apple-system, sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+
         body {
-            font-family: 'Inter', system-ui, sans-serif;
-            background-color: #F5F6F8;
+            background-color: #F8FAF7;
             color: #111827;
         }
+
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+
         .custom-scrollbar::-webkit-scrollbar {
             width: 5px;
             height: 5px;
         }
         .custom-scrollbar::-webkit-scrollbar-thumb {
             background: #D1D5DB;
-            border-radius: 4px;
+            border-radius: 6px;
         }
+
+        @keyframes modalSlideUp {
+            from { transform: translateY(100%); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+
+        .animate-bottom-sheet {
+            animation: modalSlideUp 0.28s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+
         @media print {
             .no-print { display: none !important; }
         }
     </style>
 </head>
-<body class="bg-[#F5F6F8] text-[#111827] antialiased min-h-screen flex flex-col">
+<body class="bg-[#F8FAF7] text-[#111827] antialiased min-h-screen flex flex-col selection:bg-emerald-100 selection:text-emerald-900">
 
-    <!-- LOGIN OVERLAY / SCREEN -->
-    <div id="login-section" class="fixed inset-0 z-50 bg-[#F5F6F8] flex items-center justify-center p-4">
-        <div class="bg-white rounded-xl border border-[#E5E7EB] shadow-sm max-w-md w-full p-6 sm:p-8">
-            <div class="text-center mb-6">
-                <div class="w-12 h-12 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center text-xl mx-auto mb-3 border border-indigo-100">
-                    <i class="fa-solid fa-shield-halved"></i>
+    <!-- ========================================== -->
+    <!-- 1. LOGIN OVERLAY / SCREEN                 -->
+    <!-- ========================================== -->
+    <div id="login-section" class="fixed inset-0 z-50 bg-[#F8FAF7] flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl border border-emerald-100 shadow-xl max-w-md w-full p-6 sm:p-8 relative overflow-hidden">
+            <div class="absolute -top-12 -right-12 w-36 h-36 bg-emerald-50 rounded-full blur-2xl pointer-events-none"></div>
+            
+            <div class="text-center mb-6 relative">
+                <div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-emerald-700 to-[#0c5836] text-white flex items-center justify-center text-2xl mx-auto mb-3 shadow-lg shadow-emerald-900/20">
+                    <i class="fa-solid fa-seedling"></i>
                 </div>
-                <h1 class="text-xl sm:text-2xl font-bold text-[#111827]">Store Admin Login</h1>
-                <p class="text-xs text-[#6B7280] mt-1">Sign in with your Firebase Admin account to manage orders</p>
+                <h1 class="text-xl sm:text-2xl font-black text-gray-900 tracking-tight">Magical Seeds Admin</h1>
+                <p class="text-xs text-gray-500 mt-1">Sign in to manage orders and dispatch</p>
             </div>
 
-            <form id="admin-login-form" onsubmit="handleAdminLogin(event)" class="space-y-4">
+            <form id="admin-login-form" onsubmit="handleAdminLogin(event)" class="space-y-4 relative">
                 <div>
-                    <label class="block text-xs font-medium text-[#111827] mb-1">Admin Email <span class="text-red-500">*</span></label>
-                    <input type="email" id="login-email" required placeholder="admin@example.com" class="w-full px-3 py-2 text-sm rounded-lg border border-[#E5E7EB] focus:outline-none focus:border-indigo-600 focus:ring-1 focus:ring-indigo-600 bg-white placeholder-gray-400">
+                    <label class="block text-xs font-bold text-gray-700 mb-1">Admin Email</label>
+                    <div class="relative">
+                        <i class="fa-regular fa-envelope absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-400 text-xs"></i>
+                        <input type="email" id="login-email" required placeholder="admin@magicalseeds.com" class="w-full pl-9 pr-3.5 py-2.5 text-xs rounded-xl border border-gray-200 focus:outline-none focus:border-emerald-600 focus:ring-2 focus:ring-emerald-500/20 bg-gray-50/50">
+                    </div>
                 </div>
 
                 <div>
-                    <label class="block text-xs font-medium text-[#111827] mb-1">Password <span class="text-red-500">*</span></label>
-                    <input type="password" id="login-password" required placeholder="••••••••" class="w-full px-3 py-2 text-sm rounded-lg border border-[#E5E7EB] focus:outline-none focus:border-indigo-600 focus:ring-1 focus:ring-indigo-600 bg-white placeholder-gray-400">
+                    <label class="block text-xs font-bold text-gray-700 mb-1">Password</label>
+                    <div class="relative">
+                        <i class="fa-solid fa-lock absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-400 text-xs"></i>
+                        <input type="password" id="login-password" required placeholder="••••••••" class="w-full pl-9 pr-3.5 py-2.5 text-xs rounded-xl border border-gray-200 focus:outline-none focus:border-emerald-600 focus:ring-2 focus:ring-emerald-500/20 bg-gray-50/50">
+                    </div>
                 </div>
 
-                <div id="login-error-msg" class="hidden p-2.5 rounded-lg bg-red-50 border border-red-200 text-xs text-red-700"></div>
+                <div id="login-error-msg" class="hidden p-3 rounded-xl bg-rose-50 border border-rose-200 text-xs text-rose-700 font-medium"></div>
 
-                <button type="submit" id="login-btn" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-semibold py-2.5 px-4 rounded-lg text-sm transition-colors shadow-sm flex items-center justify-center gap-2 cursor-pointer">
+                <button type="submit" id="login-btn" class="w-full bg-gradient-to-r from-emerald-800 to-[#0c5836] hover:from-emerald-700 hover:to-emerald-800 text-white font-bold py-3 px-4 rounded-xl text-xs sm:text-sm transition-all shadow-md shadow-emerald-900/20 flex items-center justify-center gap-2 cursor-pointer">
                     <span>Sign In to Dashboard</span>
                     <i class="fa-solid fa-arrow-right text-xs"></i>
                 </button>
             </form>
 
-            <div class="mt-6 pt-4 border-t border-[#E5E7EB] text-center text-xs text-[#6B7280]">
-                Protected by Firebase Authentication & Realtime Database
+            <div class="mt-6 pt-4 border-t border-gray-100 text-center text-[11px] text-gray-400">
+                Protected by Firebase Realtime Database & Auth
             </div>
         </div>
     </div>
 
-    <!-- MAIN DASHBOARD WRAPPER -->
+    <!-- ========================================== -->
+    <!-- 2. MAIN ADMIN DASHBOARD WRAPPER           -->
+    <!-- ========================================== -->
     <div id="dashboard-section" class="hidden flex-grow flex flex-col min-h-screen">
         
-        <!-- TOP NAVIGATION HEADER BAR (Clean Full-Width Header - No Sidebar) -->
-        <header class="bg-white border-b border-[#E5E7EB] sticky top-0 z-30 shadow-xs">
-            <div class="max-w-[1600px] mx-auto px-4 sm:px-6 py-3 flex flex-col sm:flex-row items-center justify-between gap-3">
+        <!-- TOP STICKY HEADER -->
+        <header class="bg-white/95 backdrop-blur-md border-b border-gray-200/80 sticky top-0 z-30 shadow-xs">
+            <div class="max-w-[1600px] mx-auto px-4 sm:px-6 py-2.5 sm:py-3 flex items-center justify-between gap-3">
                 <!-- Brand / Logo -->
-                <div class="flex items-center gap-3">
-                    <div class="w-9 h-9 rounded-xl bg-red-600 text-white font-black flex items-center justify-center text-sm shadow-sm">
-                        <i class="fa-solid fa-gear text-white"></i>
+                <div class="flex items-center gap-2.5 sm:gap-3">
+                    <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-gradient-to-br from-emerald-700 to-[#0c5836] text-white font-black flex items-center justify-center text-sm sm:text-base shadow-sm">
+                        <i class="fa-solid fa-seedling"></i>
                     </div>
                     <div>
-                        <div class="text-sm font-bold text-[#111827] leading-none flex items-center gap-2">
-                            <span>AQUA SOLUTIONS STORE</span>
-                            <span class="inline-flex items-center px-1.5 py-0.5 rounded text-[9px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
+                        <div class="text-sm sm:text-base font-extrabold text-gray-900 leading-tight flex items-center gap-2">
+                            <span>MAGICAL SEEDS</span>
+                            <span class="inline-flex items-center px-1.5 py-0.5 rounded text-[9px] font-bold bg-emerald-100 text-emerald-800 border border-emerald-200">
                                 Live Store
                             </span>
                         </div>
-                        <div class="text-[10.5px] text-[#6B7280] font-medium mt-0.5">Instant Water Geyser Admin Portal</div>
+                        <div class="text-[10px] sm:text-[11px] text-gray-500 font-medium">Orders & Dispatch Control Portal</div>
                     </div>
                 </div>
 
-                <!-- Center Quick Navigation & Helpline -->
-                <div class="flex items-center gap-2.5 text-xs flex-wrap">
-                    <a href="/" target="_blank" class="px-3 py-1.5 rounded-lg text-gray-700 hover:bg-gray-100 font-medium transition-colors flex items-center gap-1.5 border border-gray-200">
-                        <i class="fa-solid fa-arrow-up-right-from-square text-indigo-600 text-xs"></i>
+                <!-- Action Links & User Profile -->
+                <div class="flex items-center gap-2 sm:gap-3">
+                    <!-- Quick Storefront Link -->
+                    <a href="./index.html" target="_blank" class="hidden sm:flex px-2.5 py-1.5 rounded-lg text-gray-700 hover:bg-gray-100 text-xs font-semibold items-center gap-1.5 border border-gray-200 transition-colors">
+                        <i class="fa-solid fa-arrow-up-right-from-square text-emerald-600 text-[11px]"></i>
                         <span>Storefront</span>
                     </a>
-                    <a href="tel:+919960997808" class="px-3 py-1.5 rounded-lg bg-indigo-50 text-indigo-800 font-bold hover:bg-indigo-100 transition-colors flex items-center gap-1.5 border border-indigo-100">
-                        <i class="fa-solid fa-phone text-indigo-600 text-xs"></i>
-                        <span>+91 99609 97808</span>
-                    </a>
-                    <a href="https://wa.me/919960997808" target="_blank" class="px-3 py-1.5 rounded-lg bg-emerald-50 text-emerald-800 font-bold hover:bg-emerald-100 transition-colors flex items-center gap-1.5 border border-emerald-200">
-                        <i class="fa-brands fa-whatsapp text-emerald-600 text-xs"></i>
-                        <span>WhatsApp</span>
-                    </a>
-                </div>
 
-                <!-- Right User Info & Logout -->
-                <div class="flex items-center gap-3">
-                    <div class="flex items-center gap-2">
-                        <div class="w-8 h-8 rounded-full bg-indigo-100 text-indigo-700 font-bold text-xs flex items-center justify-center flex-shrink-0" id="user-avatar-initial">
+                    <!-- User Pill -->
+                    <div class="flex items-center gap-1.5 bg-gray-50 border border-gray-200/80 rounded-xl px-2 py-1">
+                        <div class="w-7 h-7 rounded-lg bg-emerald-100 text-emerald-800 font-bold text-xs flex items-center justify-center" id="user-avatar-initial">
                             A
                         </div>
-                        <div class="hidden md:block text-left">
-                            <div class="text-xs font-bold text-[#111827] max-w-[150px] truncate" id="admin-user-email">admin@example.com</div>
-                            <div class="text-[10px] text-[#6B7280] font-medium">Store Admin</div>
+                        <div class="hidden lg:block text-left text-xs pr-1">
+                            <div class="font-bold text-gray-800 max-w-[120px] truncate" id="admin-user-email">admin</div>
+                            <div class="text-[9.5px] text-gray-400 leading-none">Super Admin</div>
                         </div>
                     </div>
-                    <button onclick="handleAdminLogout()" title="Logout" class="px-3 py-1.5 text-xs text-rose-700 bg-rose-50 hover:bg-rose-100 border border-rose-200 rounded-lg font-bold transition-colors cursor-pointer flex items-center gap-1.5">
+
+                    <!-- Logout Button -->
+                    <button onclick="handleAdminLogout()" title="Logout" class="p-2 sm:px-3 sm:py-1.5 text-xs text-rose-700 bg-rose-50 hover:bg-rose-100 border border-rose-200 rounded-xl font-bold transition-colors cursor-pointer flex items-center gap-1.5">
                         <i class="fa-solid fa-right-from-bracket text-xs"></i>
-                        <span>Logout</span>
+                        <span class="hidden sm:inline">Logout</span>
                     </button>
                 </div>
             </div>
         </header>
 
-        <!-- MAIN CONTENT AREA -->
-        <main class="flex-grow flex flex-col min-w-0 max-w-[1600px] w-full mx-auto">
+        <!-- MAIN DASHBOARD CONTENT -->
+        <main class="flex-grow flex flex-col max-w-[1600px] w-full mx-auto p-3 sm:p-6 space-y-4 sm:space-y-6">
             
-            <!-- SUB-HEADER / ACTIONS TOOLBAR -->
-            <div class="bg-white/80 border-b border-[#E5E7EB] px-4 sm:px-6 py-3 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+            <!-- TOOLBAR / EXPORTS / REFRESH BAR -->
+            <div class="bg-white rounded-2xl p-3.5 sm:p-4 border border-gray-200/80 shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-3">
                 <div>
-                    <h2 class="text-lg sm:text-xl font-bold text-[#111827]">Orders & Realtime Analytics</h2>
-                    <p class="text-xs text-[#6B7280]">Realtime revenue tracking, order product editing, and automated Shiprocket settlement</p>
+                    <h2 class="text-base sm:text-lg font-black text-gray-900 tracking-tight flex items-center gap-2">
+                        <span>Orders Overview</span>
+                        <span id="live-indicator-badge" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
+                            <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span> Live Sync
+                        </span>
+                    </h2>
+                    <p class="text-[11px] sm:text-xs text-gray-500 mt-0.5">Realtime order tracking, WhatsApp follow-ups, and Shiprocket dispatch</p>
                 </div>
 
-                <!-- Export & Refresh Actions Toolbar -->
-                <div class="flex items-center gap-2 flex-wrap">
-                    <!-- Excel Export Button -->
-                    <button onclick="exportToExcel()" class="px-3 py-1.5 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-300 rounded-lg text-xs font-semibold flex items-center gap-1.5 shadow-2xs transition-all cursor-pointer" title="Export current filtered data to Excel (.xlsx)">
-                        <i class="fa-solid fa-file-excel text-emerald-600 text-sm"></i>
-                        <span>Export Excel</span>
+                <!-- Export & Refresh Toolbar Buttons -->
+                <div class="flex items-center gap-1.5 sm:gap-2 flex-wrap">
+                    <button onclick="exportToExcel()" class="px-2.5 sm:px-3 py-1.5 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 rounded-xl text-[11px] sm:text-xs font-bold flex items-center gap-1.5 shadow-2xs transition-all cursor-pointer">
+                        <i class="fa-solid fa-file-excel text-emerald-600"></i>
+                        <span>Excel</span>
                     </button>
 
-                    <!-- CSV Export Button -->
-                    <button onclick="exportToCSV()" class="px-3 py-1.5 bg-blue-50 hover:bg-blue-100 text-blue-800 border border-blue-300 rounded-lg text-xs font-semibold flex items-center gap-1.5 shadow-2xs transition-all cursor-pointer" title="Export current filtered data to CSV (.csv)">
-                        <i class="fa-solid fa-file-csv text-blue-600 text-sm"></i>
-                        <span>Export CSV</span>
+                    <button onclick="exportToPDF()" class="px-2.5 sm:px-3 py-1.5 bg-rose-50 hover:bg-rose-100 text-rose-800 border border-rose-200 rounded-xl text-[11px] sm:text-xs font-bold flex items-center gap-1.5 shadow-2xs transition-all cursor-pointer">
+                        <i class="fa-solid fa-file-pdf text-rose-600"></i>
+                        <span>PDF</span>
                     </button>
 
-                    <!-- PDF Report Export Button -->
-                    <button onclick="exportToPDF()" class="px-3 py-1.5 bg-rose-50 hover:bg-rose-100 text-rose-800 border border-rose-300 rounded-lg text-xs font-semibold flex items-center gap-1.5 shadow-2xs transition-all cursor-pointer" title="Download printable PDF Executive Report">
-                        <i class="fa-solid fa-file-pdf text-rose-600 text-sm"></i>
-                        <span>Export PDF</span>
-                    </button>
-
-                    <!-- Refresh Button -->
-                    <button onclick="loadOrdersAndStats()" class="px-3 py-1.5 bg-white hover:bg-gray-50 border border-[#E5E7EB] rounded-lg text-xs font-medium text-[#111827] flex items-center gap-1.5 shadow-2xs transition-colors cursor-pointer" title="Refresh data">
-                        <i class="fa-solid fa-arrows-rotate text-gray-500" id="refresh-icon"></i>
+                    <button onclick="loadOrdersAndStats()" class="px-3 py-1.5 bg-gray-900 hover:bg-black text-white rounded-xl text-[11px] sm:text-xs font-bold flex items-center gap-1.5 shadow-sm transition-all cursor-pointer" title="Refresh Live Orders">
+                        <i class="fa-solid fa-rotate text-[11px]" id="refresh-icon"></i>
                         <span>Refresh</span>
                     </button>
                 </div>
             </div>
 
-            <!-- DASHBOARD BODY -->
-            <div class="p-4 sm:p-6 space-y-6 flex-grow">
-                
-                <!-- DATE RANGE SELECTOR & PRESETS BAR -->
-                <div class="bg-white p-4 rounded-xl border border-[#E5E7EB] shadow-xs space-y-3">
-                    <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
-                        
-                        <!-- Presets -->
-                        <div class="flex items-center gap-1.5 flex-wrap">
-                            <span class="text-xs font-bold text-[#111827] mr-1 flex items-center gap-1">
-                                <i class="fa-regular fa-calendar-days text-indigo-600"></i> Date:
-                            </span>
-                            <button type="button" onclick="setDatePreset('all')" id="btn-preset-all" class="date-preset-btn px-2.5 py-1 text-xs rounded-lg font-medium bg-gray-100 text-gray-700 hover:bg-gray-200 transition-colors cursor-pointer">
-                                All Time
-                            </button>
-                            <button type="button" onclick="setDatePreset('today')" id="btn-preset-today" class="date-preset-btn px-2.5 py-1 text-xs rounded-lg font-semibold bg-indigo-600 text-white transition-colors cursor-pointer">
-                                Today
-                            </button>
-                            <button type="button" onclick="setDatePreset('yesterday')" id="btn-preset-yesterday" class="date-preset-btn px-2.5 py-1 text-xs rounded-lg font-medium bg-gray-100 text-gray-700 hover:bg-gray-200 transition-colors cursor-pointer">
-                                Yesterday
-                            </button>
-                            <button type="button" onclick="setDatePreset('daybeforeyesterday')" id="btn-preset-daybeforeyesterday" class="date-preset-btn px-2.5 py-1 text-xs rounded-lg font-medium bg-gray-100 text-gray-700 hover:bg-gray-200 transition-colors cursor-pointer">
-                                Day Before Yesterday
-                            </button>
-                            <button type="button" onclick="setDatePreset('last7days')" id="btn-preset-last7days" class="date-preset-btn px-2.5 py-1 text-xs rounded-lg font-medium bg-gray-100 text-gray-700 hover:bg-gray-200 transition-colors cursor-pointer">
-                                Last 7 Days
-                            </button>
-                            <button type="button" onclick="setDatePreset('thismonth')" id="btn-preset-thismonth" class="date-preset-btn px-2.5 py-1 text-xs rounded-lg font-medium bg-gray-100 text-gray-700 hover:bg-gray-200 transition-colors cursor-pointer">
-                                This Month
-                            </button>
-                            <button type="button" onclick="setDatePreset('last30days')" id="btn-preset-last30days" class="date-preset-btn px-2.5 py-1 text-xs rounded-lg font-medium bg-gray-100 text-gray-700 hover:bg-gray-200 transition-colors cursor-pointer">
-                                Last 30 Days
-                            </button>
-                        </div>
-
-                        <!-- Specific Single Date & Custom Range Pickers -->
-                        <div class="flex items-center gap-2 flex-wrap">
-                            <!-- Specific Date Selector -->
-                            <div class="flex items-center gap-1.5 text-xs bg-indigo-50/80 border border-indigo-200 rounded-lg px-2 py-1 shadow-2xs" title="Filter by a single specific date">
-                                <span class="text-indigo-800 font-bold text-[11px] flex items-center gap-1">
-                                    <i class="fa-solid fa-calendar-day text-indigo-600"></i> Specific Date:
-                                </span>
-                                <input type="date" id="filter-specific-date" onchange="onSpecificDateChange(this.value)" class="bg-transparent border-0 text-xs font-semibold text-indigo-950 focus:outline-none cursor-pointer">
-                            </div>
-
-                            <!-- Custom Range Pickers -->
-                            <div class="flex items-center gap-1.5 text-xs bg-gray-50 border border-[#E5E7EB] rounded-lg px-2 py-1">
-                                <span class="text-[#6B7280] font-medium text-[11px]">From:</span>
-                                <input type="date" id="filter-start-date" onchange="onCustomDateChange()" class="bg-transparent border-0 text-xs font-semibold text-[#111827] focus:outline-none cursor-pointer">
-                            </div>
-
-                            <div class="flex items-center gap-1.5 text-xs bg-gray-50 border border-[#E5E7EB] rounded-lg px-2 py-1">
-                                <span class="text-[#6B7280] font-medium text-[11px]">To:</span>
-                                <input type="date" id="filter-end-date" onchange="onCustomDateChange()" class="bg-transparent border-0 text-xs font-semibold text-[#111827] focus:outline-none cursor-pointer">
-                            </div>
-
-                            <button type="button" onclick="resetAllDateFilters()" class="px-2.5 py-1 text-xs text-gray-500 hover:text-[#111827] bg-white hover:bg-gray-100 border border-[#E5E7EB] rounded-lg font-medium transition-colors cursor-pointer" title="Reset date filters">
-                                <i class="fa-solid fa-rotate-left mr-1"></i> Reset
-                            </button>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- METRIC CARDS & FINANCIAL TOTALS (6-Card Grid) -->
-                <div class="grid grid-cols-2 lg:grid-cols-6 gap-3 sm:gap-4">
+            <!-- DATE PRESET SELECTOR (HORIZONTALLY SCROLLABLE PILLS ON MOBILE) -->
+            <div class="bg-white rounded-2xl p-3 sm:p-4 border border-gray-200/80 shadow-xs space-y-2.5">
+                <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-2.5">
                     
-                    <!-- 1. Total Orders & Units -->
-                    <div class="bg-white p-4 rounded-xl border border-[#E5E7EB] shadow-xs">
-                        <div class="flex items-center justify-between text-xs font-medium text-[#6B7280] mb-1">
-                            <span>Total Booked</span>
-                            <i class="fa-solid fa-boxes-stacked text-indigo-500"></i>
-                        </div>
-                        <div class="text-xl sm:text-2xl font-bold text-[#111827]" id="stat-total-orders">0</div>
-                        <div class="text-[10.5px] text-[#6B7280] mt-1" id="stat-items-sold">0 units sold</div>
+                    <!-- Presets Horizontal Carousel -->
+                    <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-0.5 -mx-1 px-1">
+                        <span class="text-[11px] font-extrabold text-gray-500 uppercase tracking-wider mr-1 shrink-0 flex items-center gap-1">
+                            <i class="fa-regular fa-calendar-days text-emerald-700"></i> Date:
+                        </span>
+                        <button type="button" onclick="setDatePreset('all')" id="btn-preset-all" class="date-preset-btn shrink-0 px-3 py-1.5 text-xs rounded-xl font-bold bg-gray-100 text-gray-700 hover:bg-gray-200 transition-all cursor-pointer">
+                            All Time
+                        </button>
+                        <button type="button" onclick="setDatePreset('today')" id="btn-preset-today" class="date-preset-btn shrink-0 px-3 py-1.5 text-xs rounded-xl font-bold bg-emerald-800 text-white shadow-xs transition-all cursor-pointer">
+                            Today
+                        </button>
+                        <button type="button" onclick="setDatePreset('yesterday')" id="btn-preset-yesterday" class="date-preset-btn shrink-0 px-3 py-1.5 text-xs rounded-xl font-bold bg-gray-100 text-gray-700 hover:bg-gray-200 transition-all cursor-pointer">
+                            Yesterday
+                        </button>
+                        <button type="button" onclick="setDatePreset('last7days')" id="btn-preset-last7days" class="date-preset-btn shrink-0 px-3 py-1.5 text-xs rounded-xl font-bold bg-gray-100 text-gray-700 hover:bg-gray-200 transition-all cursor-pointer">
+                            Last 7 Days
+                        </button>
+                        <button type="button" onclick="setDatePreset('thismonth')" id="btn-preset-thismonth" class="date-preset-btn shrink-0 px-3 py-1.5 text-xs rounded-xl font-bold bg-gray-100 text-gray-700 hover:bg-gray-200 transition-all cursor-pointer">
+                            This Month
+                        </button>
+                        <button type="button" onclick="setDatePreset('last30days')" id="btn-preset-last30days" class="date-preset-btn shrink-0 px-3 py-1.5 text-xs rounded-xl font-bold bg-gray-100 text-gray-700 hover:bg-gray-200 transition-all cursor-pointer">
+                            Last 30 Days
+                        </button>
                     </div>
 
-                    <!-- 2. Gross Booked Revenue -->
-                    <div class="bg-white p-4 rounded-xl border border-[#E5E7EB] shadow-xs">
-                        <div class="flex items-center justify-between text-xs font-medium text-[#6B7280] mb-1">
-                            <span>Gross Booked</span>
-                            <i class="fa-solid fa-indian-rupee-sign text-indigo-600"></i>
-                        </div>
-                        <div class="text-xl sm:text-2xl font-bold text-indigo-600" id="stat-total-revenue">Rs. 0</div>
-                        <div class="text-[10.5px] text-[#6B7280] mt-1" id="stat-aov">AOV: Rs. 0 / order</div>
-                    </div>
-
-                    <!-- 3. REALIZED DELIVERED REVENUE (Calculates only marked DELIVERED) -->
-                    <div class="bg-white p-4 rounded-xl border-2 border-emerald-500/80 bg-emerald-50/30 shadow-xs">
-                        <div class="flex items-center justify-between text-xs font-bold text-emerald-900 mb-1">
-                            <span class="flex items-center gap-1"><i class="fa-solid fa-circle-check text-emerald-600"></i> Delivered Total</span>
-                            <span class="bg-emerald-600 text-white text-[9px] font-black px-1.5 py-0.2 rounded-full uppercase">Realized</span>
-                        </div>
-                        <div class="text-xl sm:text-2xl font-black text-emerald-700" id="stat-delivered-revenue">Rs. 0</div>
-                        <div class="text-[10.5px] text-emerald-800 font-bold mt-1" id="stat-delivered-count-text">0 Orders Delivered</div>
-                    </div>
-
-                    <!-- 4. Online Paid (Cashfree) -->
-                    <div class="bg-white p-4 rounded-xl border border-[#E5E7EB] shadow-xs">
-                        <div class="flex items-center justify-between text-xs font-medium text-[#6B7280] mb-1">
-                            <span>Paid Online</span>
-                            <i class="fa-solid fa-bolt text-indigo-600"></i>
-                        </div>
-                        <div class="text-xl sm:text-2xl font-bold text-indigo-600" id="stat-paid-revenue">Rs. 0</div>
-                        <div class="text-[10.5px] text-indigo-700 font-semibold mt-1" id="stat-paid-orders">0 Orders</div>
-                    </div>
-
-                    <!-- 5. COD Expected Revenue -->
-                    <div class="bg-white p-4 rounded-xl border border-[#E5E7EB] shadow-xs">
-                        <div class="flex items-center justify-between text-xs font-medium text-[#6B7280] mb-1">
-                            <span>COD Expected</span>
-                            <i class="fa-solid fa-hand-holding-dollar text-amber-600"></i>
-                        </div>
-                        <div class="text-xl sm:text-2xl font-bold text-amber-600" id="stat-cod-revenue">Rs. 0</div>
-                        <div class="text-[10.5px] text-amber-800 font-semibold mt-1" id="stat-cod-orders">0 Orders</div>
-                    </div>
-
-                    <!-- 6. Delivery & Cancellations Status Breakdown -->
-                    <div class="bg-white p-4 rounded-xl border border-[#E5E7EB] shadow-xs col-span-2 lg:col-span-1">
-                        <div class="flex items-center justify-between text-xs font-medium text-[#6B7280] mb-1">
-                            <span>Fulfillment</span>
-                            <i class="fa-solid fa-truck-fast text-blue-600"></i>
-                        </div>
-                        <div class="flex items-center gap-1 flex-wrap mt-1">
-                            <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-blue-50 text-blue-700 border border-blue-200" title="Shipped / In Transit">
-                                <span id="stat-shipped-orders">0</span> In-Transit
-                            </span>
-                            <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-rose-50 text-rose-700 border border-rose-200" title="Cancelled">
-                                <span id="stat-cancelled-orders">0</span> Cancelled
-                            </span>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- ORDERS TABLE CARD -->
-                <div class="bg-white rounded-xl border border-[#E5E7EB] shadow-xs overflow-hidden">
-                    
-                    <!-- TOOLBAR & FILTERS -->
-                    <div class="p-4 border-b border-[#E5E7EB] flex flex-col md:flex-row md:items-center justify-between gap-3">
-                        
-                        <!-- Search Box -->
-                        <div class="relative flex-grow max-w-lg">
-                            <i class="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 text-xs"></i>
-                            <input type="text" id="order-search-input" oninput="debounceSearch()" placeholder="Search by Order ID, Name, Phone, City, Pincode, SKU, AWB..." class="w-full pl-9 pr-3 py-2 text-xs rounded-lg border border-[#E5E7EB] focus:outline-none focus:border-indigo-600 focus:ring-1 focus:ring-indigo-600 bg-white placeholder-gray-400">
+                    <!-- Custom Single Date / Range Pickers -->
+                    <div class="flex items-center gap-1.5 flex-wrap pt-1 lg:pt-0">
+                        <input type="hidden" id="filter-start-date">
+                        <input type="hidden" id="filter-end-date">
+                        <div class="flex items-center gap-1.5 text-xs bg-emerald-50/70 border border-emerald-200 rounded-xl px-2.5 py-1">
+                            <span class="text-emerald-900 font-bold text-[10.5px]">Specific Date:</span>
+                            <input type="date" id="filter-specific-date" onchange="onSpecificDateChange(this.value)" class="bg-transparent border-0 text-xs font-bold text-emerald-950 focus:outline-none cursor-pointer">
                         </div>
 
-                        <!-- Status & Provider Filters -->
-                        <div class="flex items-center gap-2 overflow-x-auto pb-1 md:pb-0 flex-wrap">
-                            <select id="filter-status" onchange="loadOrdersAndStats()" class="px-3 py-2 text-xs rounded-lg border border-[#E5E7EB] bg-white text-[#111827] focus:outline-none focus:border-indigo-600">
-                                <option value="all">All Order Statuses</option>
-                                <option value="PAYMENT_FAILED">❌ Payment Failed (Leads)</option>
-                                <option value="PAYMENT_PENDING">⏳ Payment Pending</option>
-                                <option value="CONFIRMED">Confirmed (COD)</option>
-                                <option value="PAID">Paid Online</option>
-                                <option value="DELIVERED">✓ Delivered (Settled)</option>
-                                <option value="SHIPPED">Shipped / In Transit</option>
-                                <option value="CANCELLED">Cancelled</option>
-                            </select>
-
-                            <select id="filter-provider" onchange="loadOrdersAndStats()" class="px-3 py-2 text-xs rounded-lg border border-[#E5E7EB] bg-white text-[#111827] focus:outline-none focus:border-indigo-600">
-                                <option value="all">All Payment Methods</option>
-                                <option value="online">All Online Payments</option>
-                                <option value="razorpay">Razorpay Online</option>
-                                <option value="cashfree">Cashfree Online</option>
-                                <option value="cod">Cash on Delivery (COD)</option>
-                            </select>
-
-                            <button type="button" onclick="clearAllFilters()" class="px-3 py-2 bg-gray-100 hover:bg-gray-200 text-[#111827] rounded-lg text-xs font-semibold transition-colors cursor-pointer" title="Reset all search queries and dropdown filters">
-                                <i class="fa-solid fa-filter-circle-xmark mr-1"></i> Clear Filters
-                            </button>
-                        </div>
-                    </div>
-
-                    <!-- DATA TABLE -->
-                    <div class="overflow-x-auto custom-scrollbar">
-                        <table class="w-full text-left text-xs text-[#111827]" id="admin-orders-table">
-                            <thead class="bg-gray-50/80 text-[#6B7280] font-medium border-b border-[#E5E7EB]">
-                                <tr>
-                                    <th class="py-3 px-4">Order ID & Date</th>
-                                    <th class="py-3 px-4">Customer Details</th>
-                                    <th class="py-3 px-4">Items & SKU</th>
-                                    <th class="py-3 px-4">Total Amount</th>
-                                    <th class="py-3 px-4">Payment Method</th>
-                                    <th class="py-3 px-4">Shipping / AWB</th>
-                                    <th class="py-3 px-4">Delivery Settlement</th>
-                                    <th class="py-3 px-4 text-right">Actions</th>
-                                </tr>
-                            </thead>
-                            <tbody id="orders-table-body" class="divide-y divide-[#E5E7EB]">
-                                <tr>
-                                    <td colspan="8" class="text-center py-12 text-gray-400">
-                                        <i class="fa-solid fa-spinner fa-spin text-xl mb-2 text-indigo-600"></i>
-                                        <div>Loading orders...</div>
-                                    </td>
-                                </tr>
-                            </tbody>
-                        </table>
-                    </div>
-
-                    <!-- FOOTER FINANCIAL SUMMARY & COUNT -->
-                    <div class="p-3.5 border-t border-[#E5E7EB] bg-gray-50/80 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-[#6B7280]">
-                        <div class="flex items-center gap-3 flex-wrap">
-                            <span id="table-count-summary" class="font-bold text-[#111827]">Showing 0 orders</span>
-                            <span class="text-gray-300">•</span>
-                            <span id="table-revenue-summary" class="text-indigo-700 font-bold">Filtered Booked: Rs. 0.00</span>
-                            <span class="text-gray-300">•</span>
-                            <span id="table-delivered-summary" class="text-emerald-700 font-bold bg-emerald-100/70 px-2 py-0.5 rounded">Delivered: Rs. 0.00</span>
-                            <span class="text-gray-300">•</span>
-                            <span id="table-items-summary" class="text-gray-600 font-medium">0 Total Units</span>
-                        </div>
-                        <div class="text-[11px] text-gray-400 flex items-center gap-1">
-                            <i class="fa-solid fa-cloud-arrow-down"></i> Auto-synced with Firebase Database
-                        </div>
+                        <button type="button" onclick="resetAllDateFilters()" class="px-2.5 py-1 text-xs text-gray-500 hover:text-gray-900 bg-gray-100 hover:bg-gray-200 rounded-xl font-semibold transition-colors cursor-pointer">
+                            <i class="fa-solid fa-rotate-left mr-1"></i> Reset
+                        </button>
                     </div>
                 </div>
             </div>
+
+            <!-- 6-CARD RESPONSIVE STATS METRIC GRID (2-col on Mobile, 6-col on Desktop) -->
+            <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-2.5 sm:gap-3.5">
+                
+                <!-- 1. Total Orders -->
+                <div class="bg-white p-3 sm:p-4 rounded-2xl border border-gray-200/80 shadow-xs relative overflow-hidden">
+                    <div class="flex items-center justify-between text-[11px] font-bold text-gray-500 mb-1">
+                        <span>Total Booked</span>
+                        <div class="w-6 h-6 rounded-lg bg-emerald-50 text-emerald-700 flex items-center justify-center text-xs">
+                            <i class="fa-solid fa-boxes-stacked"></i>
+                        </div>
+                    </div>
+                    <div class="text-lg sm:text-2xl font-black text-gray-900" id="stat-total-orders">0</div>
+                    <div class="text-[10px] text-gray-500 font-medium mt-0.5 truncate" id="stat-items-sold">0 units</div>
+                </div>
+
+                <!-- 2. Gross Booked Revenue -->
+                <div class="bg-white p-3 sm:p-4 rounded-2xl border border-gray-200/80 shadow-xs relative overflow-hidden">
+                    <div class="flex items-center justify-between text-[11px] font-bold text-gray-500 mb-1">
+                        <span>Gross Booked</span>
+                        <div class="w-6 h-6 rounded-lg bg-emerald-50 text-emerald-700 flex items-center justify-center text-xs">
+                            <i class="fa-solid fa-indian-rupee-sign"></i>
+                        </div>
+                    </div>
+                    <div class="text-lg sm:text-2xl font-black text-[#0c5836]" id="stat-total-revenue">₹0</div>
+                    <div class="text-[10px] text-gray-500 font-medium mt-0.5 truncate" id="stat-aov">AOV: ₹0</div>
+                </div>
+
+                <!-- 3. Realized Delivered Revenue -->
+                <div class="bg-emerald-50/70 p-3 sm:p-4 rounded-2xl border-2 border-emerald-500 shadow-xs relative overflow-hidden">
+                    <div class="flex items-center justify-between text-[11px] font-black text-emerald-950 mb-1">
+                        <span class="flex items-center gap-1">Delivered</span>
+                        <span class="bg-emerald-700 text-white text-[8px] font-black px-1.5 py-0.2 rounded-full uppercase">Realized</span>
+                    </div>
+                    <div class="text-lg sm:text-2xl font-black text-emerald-800" id="stat-delivered-revenue">₹0</div>
+                    <div class="text-[10px] text-emerald-900 font-bold mt-0.5 truncate" id="stat-delivered-count-text">0 Delivered</div>
+                </div>
+
+                <!-- 4. Paid Online (Prepaid) -->
+                <div class="bg-white p-3 sm:p-4 rounded-2xl border border-gray-200/80 shadow-xs">
+                    <div class="flex items-center justify-between text-[11px] font-bold text-gray-500 mb-1">
+                        <span>Prepaid Paid</span>
+                        <div class="w-6 h-6 rounded-lg bg-emerald-50 text-emerald-700 flex items-center justify-center text-xs">
+                            <i class="fa-solid fa-bolt"></i>
+                        </div>
+                    </div>
+                    <div class="text-lg sm:text-2xl font-black text-emerald-700" id="stat-paid-revenue">₹0</div>
+                    <div class="text-[10px] text-emerald-800 font-bold mt-0.5 truncate" id="stat-paid-orders">0 Orders</div>
+                </div>
+
+                <!-- 5. COD Expected Revenue -->
+                <div class="bg-white p-3 sm:p-4 rounded-2xl border border-gray-200/80 shadow-xs">
+                    <div class="flex items-center justify-between text-[11px] font-bold text-gray-500 mb-1">
+                        <span>COD Booked</span>
+                        <div class="w-6 h-6 rounded-lg bg-amber-50 text-amber-700 flex items-center justify-center text-xs">
+                            <i class="fa-solid fa-hand-holding-dollar"></i>
+                        </div>
+                    </div>
+                    <div class="text-lg sm:text-2xl font-black text-amber-700" id="stat-cod-revenue">₹0</div>
+                    <div class="text-[10px] text-amber-900 font-bold mt-0.5 truncate" id="stat-cod-orders">0 Orders</div>
+                </div>
+
+                <!-- 6. Fulfillment Status -->
+                <div class="bg-white p-3 sm:p-4 rounded-2xl border border-gray-200/80 shadow-xs col-span-2 md:col-span-1">
+                    <div class="flex items-center justify-between text-[11px] font-bold text-gray-500 mb-1">
+                        <span>Fulfillment</span>
+                        <div class="w-6 h-6 rounded-lg bg-blue-50 text-blue-700 flex items-center justify-center text-xs">
+                            <i class="fa-solid fa-truck-fast"></i>
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-1.5 flex-wrap mt-1">
+                        <span class="px-2 py-0.5 rounded-lg text-[10px] font-extrabold bg-blue-50 text-blue-700 border border-blue-200">
+                            <span id="stat-shipped-orders">0</span> In-Transit
+                        </span>
+                        <span class="px-2 py-0.5 rounded-lg text-[10px] font-extrabold bg-rose-50 text-rose-700 border border-rose-200">
+                            <span id="stat-cancelled-orders">0</span> Cancelled
+                        </span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SEARCH, FILTERS & VIEW MODE CONTROLS -->
+            <div class="bg-white rounded-2xl border border-gray-200/80 shadow-xs p-3 sm:p-4 space-y-3">
+                <div class="flex flex-col md:flex-row md:items-center justify-between gap-2.5">
+                    
+                    <!-- Search Input -->
+                    <div class="relative flex-grow max-w-lg">
+                        <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-400 text-xs"></i>
+                        <input type="text" id="order-search-input" oninput="debounceSearch()" placeholder="Search Order ID, Name, Phone, Address, Pack..." class="w-full pl-9 pr-8 py-2.5 text-xs rounded-xl border border-gray-200 focus:outline-none focus:border-emerald-600 focus:ring-2 focus:ring-emerald-500/20 bg-gray-50/50">
+                        <button type="button" onclick="document.getElementById('order-search-input').value=''; debounceSearch();" class="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-700 text-xs">
+                            <i class="fa-solid fa-xmark"></i>
+                        </button>
+                    </div>
+
+                    <!-- Status & Provider Filters -->
+                    <div class="flex items-center gap-2 overflow-x-auto no-scrollbar flex-wrap">
+                        <select id="filter-status" onchange="loadOrdersAndStats()" class="px-3 py-2 text-xs rounded-xl border border-gray-200 bg-white font-bold text-gray-800 focus:outline-none focus:border-emerald-600 cursor-pointer">
+                            <option value="all">All Order Statuses</option>
+                            <option value="PAYMENT_FAILED">❌ Payment Failed (Leads)</option>
+                            <option value="PAYMENT_PENDING">⏳ Payment Pending</option>
+                            <option value="CONFIRMED">COD Confirmed</option>
+                            <option value="PAID">⚡ Paid Online</option>
+                            <option value="DELIVERED">✓ Delivered (Settled)</option>
+                            <option value="SHIPPED">🚚 Shipped / In-Transit</option>
+                            <option value="CANCELLED">🚫 Cancelled</option>
+                        </select>
+
+                        <select id="filter-provider" onchange="loadOrdersAndStats()" class="px-3 py-2 text-xs rounded-xl border border-gray-200 bg-white font-bold text-gray-800 focus:outline-none focus:border-emerald-600 cursor-pointer">
+                            <option value="all">All Payment Methods</option>
+                            <option value="online">Prepaid (Razorpay)</option>
+                            <option value="cod">Cash on Delivery (COD)</option>
+                        </select>
+
+                        <button type="button" onclick="clearAllFilters()" class="px-3 py-2 bg-gray-100 hover:bg-gray-200 text-gray-700 rounded-xl text-xs font-bold transition-colors cursor-pointer shrink-0">
+                            <i class="fa-solid fa-filter-circle-xmark mr-1"></i> Clear
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ========================================== -->
+            <!-- 3. ORDERS LISTINGS: MOBILE CARDS + TABLE   -->
+            <!-- ========================================== -->
+            
+            <!-- MOBILE VIEW: HIGH-END CARDS (Visible on < 768px screens) -->
+            <div class="block md:hidden space-y-3" id="orders-mobile-container">
+                <div id="orders-mobile-cards" class="space-y-3">
+                    <!-- Dynamically populated -->
+                    <div class="bg-white rounded-2xl p-6 text-center text-gray-400 border border-gray-200/80">
+                        <i class="fa-solid fa-spinner fa-spin text-xl text-emerald-600 mb-2"></i>
+                        <div class="text-xs font-bold">Loading orders...</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- DESKTOP VIEW: CLEAN DATA TABLE (Visible on >= 768px screens) -->
+            <div class="hidden md:block bg-white rounded-2xl border border-gray-200/80 shadow-xs overflow-hidden">
+                <div class="overflow-x-auto custom-scrollbar">
+                    <table class="w-full text-left text-xs text-gray-900" id="admin-orders-table">
+                        <thead class="bg-gray-50/80 text-gray-600 font-extrabold border-b border-gray-200 uppercase tracking-wider text-[10px]">
+                            <tr>
+                                <th class="py-3.5 px-4">Order ID & Date</th>
+                                <th class="py-3.5 px-4">Customer Details</th>
+                                <th class="py-3.5 px-4">Pack & SKU</th>
+                                <th class="py-3.5 px-4">Amount</th>
+                                <th class="py-3.5 px-4">Payment</th>
+                                <th class="py-3.5 px-4">Shipment</th>
+                                <th class="py-3.5 px-4">Delivery Settlement</th>
+                                <th class="py-3.5 px-4 text-right">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="orders-table-body" class="divide-y divide-gray-100">
+                            <tr>
+                                <td colspan="8" class="text-center py-12 text-gray-400">
+                                    <i class="fa-solid fa-spinner fa-spin text-xl text-emerald-600 mb-2"></i>
+                                    <div class="text-xs font-bold">Loading orders...</div>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- FOOTER FINANCIAL SUMMARY -->
+                <div class="p-4 border-t border-gray-100 bg-gray-50/80 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-gray-500">
+                    <div class="flex items-center gap-3 flex-wrap">
+                        <span id="table-count-summary" class="font-extrabold text-gray-900">Showing 0 orders</span>
+                        <span class="text-gray-300">•</span>
+                        <span id="table-revenue-summary" class="text-emerald-800 font-bold">Filtered Booked: ₹0.00</span>
+                        <span class="text-gray-300">•</span>
+                        <span id="table-delivered-summary" class="text-emerald-900 font-bold bg-emerald-100 px-2 py-0.5 rounded-full">Delivered: ₹0.00</span>
+                        <span class="text-gray-300">•</span>
+                        <span id="table-items-summary" class="text-gray-600 font-medium">0 Units</span>
+                    </div>
+                    <div class="text-[11px] text-gray-400 flex items-center gap-1">
+                        <i class="fa-solid fa-database text-emerald-600"></i> Synced with Firebase RTDB
+                    </div>
+                </div>
+            </div>
+
         </main>
     </div>
 
-    <!-- ORDER DETAIL MODAL / DRAWER -->
-    <div id="order-detail-modal" onclick="if(event.target === this) closeOrderDetailModal()" class="fixed inset-0 z-50 bg-black/50 backdrop-blur-xs hidden flex items-center justify-center p-4">
-        <div class="bg-white rounded-xl max-w-2xl w-full max-h-[90vh] flex flex-col border border-[#E5E7EB] shadow-xl overflow-hidden" onclick="event.stopPropagation()">
-            <div class="p-4 border-b border-[#E5E7EB] flex items-center justify-between bg-gray-50/80">
+    <!-- ========================================== -->
+    <!-- 4. ORDER DETAIL DRAWER / MODAL             -->
+    <!-- ========================================== -->
+    <div id="order-detail-modal" onclick="if(event.target === this) closeOrderDetailModal()" class="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs hidden flex items-end sm:items-center justify-center p-0 sm:p-4">
+        <div class="bg-white rounded-t-3xl sm:rounded-3xl max-w-2xl w-full max-h-[92vh] flex flex-col border border-gray-200 shadow-2xl overflow-hidden animate-bottom-sheet" onclick="event.stopPropagation()">
+            <div class="p-4 border-b border-gray-100 flex items-center justify-between bg-[#0c5836] text-white shrink-0">
                 <div class="flex items-center gap-2">
-                    <h3 class="font-bold text-sm text-[#111827]" id="modal-order-id">Order Details</h3>
-                    <span id="modal-order-badge"></span>
+                    <div class="w-8 h-8 rounded-xl bg-white/20 flex items-center justify-center text-sm">
+                        <i class="fa-solid fa-box-open"></i>
+                    </div>
+                    <div>
+                        <h3 class="font-black text-sm sm:text-base leading-tight" id="modal-order-id">Order Details</h3>
+                        <div id="modal-order-badge" class="mt-0.5"></div>
+                    </div>
                 </div>
-                <button onclick="closeOrderDetailModal()" class="w-7 h-7 rounded-lg text-gray-400 hover:text-gray-700 hover:bg-gray-200/60 flex items-center justify-center transition-colors cursor-pointer">
-                    <i class="fa-solid fa-xmark text-xs"></i>
+                <button onclick="closeOrderDetailModal()" class="w-8 h-8 rounded-full bg-white/15 hover:bg-white/25 text-white flex items-center justify-center transition-colors cursor-pointer">
+                    <i class="fa-solid fa-xmark text-sm"></i>
                 </button>
             </div>
             
@@ -438,8 +477,8 @@
                 <!-- Dynamically populated -->
             </div>
 
-            <div class="p-3.5 border-t border-[#E5E7EB] bg-gray-50 flex items-center justify-between gap-2 flex-wrap">
-                <button onclick="closeOrderDetailModal()" class="px-4 py-2 bg-white border border-[#E5E7EB] text-[#111827] rounded-lg text-xs font-medium hover:bg-gray-50 cursor-pointer">
+            <div class="p-4 border-t border-gray-100 bg-gray-50 flex items-center justify-between gap-2 flex-wrap shrink-0">
+                <button onclick="closeOrderDetailModal()" class="px-4 py-2.5 bg-white border border-gray-200 text-gray-700 rounded-xl text-xs font-bold hover:bg-gray-100 cursor-pointer">
                     Close
                 </button>
                 <div id="modal-action-buttons" class="flex items-center gap-2 flex-wrap"></div>
@@ -447,286 +486,122 @@
         </div>
     </div>
 
-    <!-- CANCEL ORDER CONFIRMATION MODAL -->
-    <div id="cancel-confirm-modal" onclick="if(event.target === this) closeCancelModal()" class="fixed inset-0 z-50 bg-black/50 backdrop-blur-xs hidden flex items-center justify-center p-4">
-        <div class="bg-white rounded-xl max-w-sm w-full p-6 border border-[#E5E7EB] shadow-xl" onclick="event.stopPropagation()">
-            <div class="w-12 h-12 rounded-full bg-red-50 text-red-600 flex items-center justify-center text-xl mx-auto mb-3 border border-red-100">
-                <i class="fa-solid fa-triangle-exclamation"></i>
-            </div>
-            <h3 class="font-bold text-base text-[#111827] text-center mb-1">Cancel Order?</h3>
-            <p class="text-xs text-[#6B7280] text-center mb-4 leading-relaxed">
-                Are you sure you want to cancel order <b id="cancel-modal-order-id" class="text-red-700 font-mono"></b>? This will update the status to CANCELLED in Firebase and stop shipment dispatch.
-            </p>
-
-            <div class="mb-4">
-                <label class="block text-xs font-medium text-[#111827] mb-1">Cancellation Reason</label>
-                <input type="text" id="cancel-reason-input" placeholder="e.g. Test order / Customer request" class="w-full px-3 py-2 text-xs rounded-lg border border-[#E5E7EB] focus:outline-none focus:border-red-600 focus:ring-1 focus:ring-red-600 bg-white">
-            </div>
-
-            <div class="grid grid-cols-2 gap-2">
-                <button onclick="closeCancelModal()" class="w-full py-2 bg-white border border-[#E5E7EB] text-[#111827] rounded-lg text-xs font-medium hover:bg-gray-50 cursor-pointer">
-                    Keep Order
-                </button>
-                <button onclick="executeCancelOrder()" id="cancel-confirm-btn" class="w-full py-2 bg-red-600 hover:bg-red-700 text-white rounded-lg text-xs font-semibold shadow-sm transition-colors cursor-pointer">
-                    Yes, Cancel Order
-                </button>
-            </div>
-        </div>
-    </div>
-
-    <!-- PERMANENT DELETE CONFIRMATION MODAL -->
-    <div id="delete-confirm-modal" onclick="if(event.target === this) closeDeleteModal()" class="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs hidden flex items-center justify-center p-4">
-        <div class="bg-white rounded-2xl max-w-sm w-full p-6 border border-rose-200 shadow-2xl" onclick="event.stopPropagation()">
-            <div class="w-12 h-12 rounded-full bg-rose-100 text-rose-600 flex items-center justify-center text-xl mx-auto mb-3 border border-rose-200 shadow-xs">
-                <i class="fa-solid fa-trash-can"></i>
-            </div>
-            <h3 class="font-bold text-base text-[#111827] text-center mb-1">Permanently Delete Order?</h3>
-            <p class="text-xs text-[#6B7280] text-center mb-4 leading-relaxed">
-                This action <b class="text-rose-600 font-semibold">CANNOT be undone</b>. Order <b id="delete-modal-order-id" class="text-rose-700 font-mono"></b> will be permanently wiped from Firebase Database and revenue statistics.
-            </p>
-
-            <div class="mb-4 bg-rose-50/70 p-3.5 rounded-xl border border-rose-200/80">
-                <label class="block text-xs font-bold text-rose-900 mb-1.5">
-                    Type <span class="font-mono bg-rose-200/80 text-rose-950 px-1.5 py-0.5 rounded font-black border border-rose-300">DELETE</span> to confirm:
-                </label>
-                <input type="text" id="delete-confirm-input" oninput="handleDeleteInputChange(this.value)" onkeydown="if(event.key === 'Enter' && this.value.trim().toUpperCase() === 'DELETE') executePermanentDeleteOrder()" placeholder="Type DELETE" class="w-full px-3 py-2 text-xs rounded-lg border border-rose-300 focus:outline-none focus:border-rose-600 focus:ring-1 focus:ring-rose-600 bg-white font-mono font-bold uppercase tracking-wider placeholder:normal-case placeholder:font-normal">
-                <p id="delete-input-hint" class="text-[10px] text-rose-600 mt-1 font-medium hidden">
-                    <i class="fa-solid fa-circle-exclamation mr-1"></i> Text must match "DELETE" in capital letters
-                </p>
-            </div>
-
-            <div class="grid grid-cols-2 gap-2">
-                <button onclick="closeDeleteModal()" class="w-full py-2.5 bg-white border border-[#E5E7EB] text-[#111827] rounded-xl text-xs font-medium hover:bg-gray-50 transition-colors cursor-pointer">
-                    Cancel
-                </button>
-                <button onclick="executePermanentDeleteOrder()" id="delete-confirm-btn" disabled class="w-full py-2.5 bg-rose-600 hover:bg-rose-700 text-white rounded-xl text-xs font-bold shadow-xs transition-all disabled:opacity-40 disabled:cursor-not-allowed flex items-center justify-center gap-1.5 cursor-pointer">
-                    <i class="fa-solid fa-trash-can text-xs"></i>
-                    <span>Delete Forever</span>
-                </button>
-            </div>
-        </div>
-    </div>
-
-    <!-- WHATSAPP MESSAGE SENDER MODAL WITH MULTIPLE TEMPLATES -->
-    <div id="whatsapp-modal" onclick="if(event.target === this) closeWhatsAppModal()" class="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs hidden flex items-center justify-center p-4">
-        <div class="bg-white rounded-2xl max-w-lg w-full p-5 sm:p-6 border border-emerald-200 shadow-2xl space-y-4" onclick="event.stopPropagation()">
+    <!-- ========================================== -->
+    <!-- 5. WHATSAPP CONCIERGE MODAL               -->
+    <!-- ========================================== -->
+    <div id="whatsapp-modal" onclick="if(event.target === this) closeWhatsAppModal()" class="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs hidden flex items-end sm:items-center justify-center p-0 sm:p-4">
+        <div class="bg-white rounded-t-3xl sm:rounded-3xl max-w-lg w-full max-h-[92vh] flex flex-col border border-emerald-200 shadow-2xl overflow-hidden animate-bottom-sheet" onclick="event.stopPropagation()">
             <!-- Header -->
-            <div class="flex items-center justify-between pb-3 border-b border-gray-100">
+            <div class="p-4 border-b border-gray-100 bg-emerald-800 text-white flex items-center justify-between shrink-0">
                 <div class="flex items-center gap-2.5">
-                    <div class="w-10 h-10 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center text-lg shadow-xs">
+                    <div class="w-9 h-9 rounded-xl bg-white/20 text-white flex items-center justify-center text-lg shadow-xs">
                         <i class="fa-brands fa-whatsapp"></i>
                     </div>
                     <div>
-                        <h3 class="font-bold text-sm sm:text-base text-[#111827]">Send WhatsApp Message</h3>
-                        <p class="text-[11px] text-gray-500" id="wa-modal-subtitle">Customer: Loading...</p>
+                        <h3 class="font-black text-sm sm:text-base leading-tight">WhatsApp Customer Concierge</h3>
+                        <p class="text-[10.5px] text-emerald-100" id="wa-modal-subtitle">Customer: Loading...</p>
                     </div>
                 </div>
-                <button onclick="closeWhatsAppModal()" class="p-1.5 text-gray-400 hover:text-gray-700 rounded-lg hover:bg-gray-100 transition-colors cursor-pointer">
+                <button onclick="closeWhatsAppModal()" class="w-8 h-8 rounded-full bg-white/15 hover:bg-white/25 text-white flex items-center justify-center transition-colors cursor-pointer">
                     <i class="fa-solid fa-xmark text-sm"></i>
                 </button>
             </div>
 
-            <!-- Customer & Phone Quick Info -->
-            <div class="bg-emerald-50/60 p-3 rounded-xl border border-emerald-100 flex items-center justify-between text-xs">
+            <div class="p-4 sm:p-6 overflow-y-auto space-y-4 custom-scrollbar text-xs">
+                <!-- Recipient Info -->
+                <div class="bg-emerald-50 p-3 rounded-xl border border-emerald-100 flex items-center justify-between text-xs">
+                    <div>
+                        <span class="text-gray-500">Recipient Phone:</span>
+                        <b id="wa-recipient-phone" class="font-mono text-emerald-900 ml-1">+91 00000 00000</b>
+                    </div>
+                    <div id="wa-order-badge-container"></div>
+                </div>
+
+                <!-- Template Selector -->
                 <div>
-                    <span class="text-gray-500">Recipient Phone:</span>
-                    <b id="wa-recipient-phone" class="font-mono text-emerald-800 ml-1">+91 00000 00000</b>
-                </div>
-                <div id="wa-order-badge-container"></div>
-            </div>
-
-            <!-- Template Selector -->
-            <div>
-                <label class="block text-xs font-bold text-[#111827] mb-1.5 flex items-center justify-between">
-                    <span><i class="fa-solid fa-list-check text-indigo-600 mr-1"></i> Choose Message Template:</span>
-                    <span class="text-[10px] font-normal text-gray-400">Click to switch template</span>
-                </label>
-                <div class="grid grid-cols-2 sm:grid-cols-3 gap-1.5" id="wa-template-pills">
-                    <button type="button" onclick="selectWhatsAppTemplate('order_accepted')" id="wa-tpl-btn-order_accepted" class="wa-tpl-btn p-2 rounded-lg border text-[11px] font-bold text-left transition-all cursor-pointer bg-emerald-600 text-white border-emerald-600 shadow-xs">
-                        ✨ Order Accepted (Default)
-                    </button>
-                    <button type="button" onclick="selectWhatsAppTemplate('payment_pending_cod')" id="wa-tpl-btn-payment_pending_cod" class="wa-tpl-btn p-2 rounded-lg border text-[11px] font-medium text-left transition-all cursor-pointer bg-white text-gray-700 border-gray-200 hover:bg-gray-50">
-                        🔄 Shift to COD (Unpaid)
-                    </button>
-                    <button type="button" onclick="selectWhatsAppTemplate('shipped')" id="wa-tpl-btn-shipped" class="wa-tpl-btn p-2 rounded-lg border text-[11px] font-medium text-left transition-all cursor-pointer bg-white text-gray-700 border-gray-200 hover:bg-gray-50">
-                        🚚 Shipped / Tracking
-                    </button>
-                    <button type="button" onclick="selectWhatsAppTemplate('cod_followup')" id="wa-tpl-btn-cod_followup" class="wa-tpl-btn p-2 rounded-lg border text-[11px] font-medium text-left transition-all cursor-pointer bg-white text-gray-700 border-gray-200 hover:bg-gray-50">
-                        💬 COD Confirmation
-                    </button>
-                    <button type="button" onclick="selectWhatsAppTemplate('payment_link')" id="wa-tpl-btn-payment_link" class="wa-tpl-btn p-2 rounded-lg border text-[11px] font-medium text-left transition-all cursor-pointer bg-white text-gray-700 border-gray-200 hover:bg-gray-50">
-                        💳 Payment Link Only
-                    </button>
-                    <button type="button" onclick="selectWhatsAppTemplate('delivered')" id="wa-tpl-btn-delivered" class="wa-tpl-btn p-2 rounded-lg border text-[11px] font-medium text-left transition-all cursor-pointer bg-white text-gray-700 border-gray-200 hover:bg-gray-50">
-                        🎉 Delivered Review
-                    </button>
-                    <button type="button" onclick="selectWhatsAppTemplate('custom')" id="wa-tpl-btn-custom" class="wa-tpl-btn p-2 rounded-lg border text-[11px] font-medium text-left transition-all cursor-pointer bg-white text-gray-700 border-gray-200 hover:bg-gray-50">
-                        ✏️ Custom Message
-                    </button>
-                </div>
-            </div>
-
-            <!-- Message Textarea with Preview / Edit -->
-            <div>
-                <div class="flex items-center justify-between mb-1.5 flex-wrap gap-2">
-                    <label class="text-xs font-bold text-[#111827]">
-                        <i class="fa-regular fa-comment-dots text-emerald-600 mr-1"></i> Message Content (WhatsApp Formatted):
+                    <label class="block text-xs font-bold text-gray-800 mb-1.5">
+                        <i class="fa-solid fa-list-check text-emerald-700 mr-1"></i> Choose Quick Template:
                     </label>
-                    <div class="flex items-center gap-1.5 flex-wrap">
-                        <button type="button" onclick="saveCurrentTemplateToFirebase()" id="wa-save-template-btn" class="text-[11px] font-semibold text-emerald-800 bg-emerald-50 hover:bg-emerald-100 border border-emerald-300 px-2.5 py-1 rounded-lg flex items-center gap-1 cursor-pointer transition-colors shadow-2xs" title="Save this custom text as template in Firebase so it is reused for future orders">
-                            <i class="fa-solid fa-floppy-disk text-emerald-600"></i> <span>Save Template to Firebase</span>
+                    <div class="grid grid-cols-2 sm:grid-cols-3 gap-1.5" id="wa-template-pills">
+                        <button type="button" onclick="selectWhatsAppTemplate('order_accepted')" id="wa-tpl-btn-order_accepted" class="wa-tpl-btn p-2 rounded-xl border text-[11px] font-bold text-left transition-all cursor-pointer bg-emerald-700 text-white border-emerald-700 shadow-xs">
+                            ✨ Order Accepted
                         </button>
-                        <button type="button" onclick="resetCurrentTemplateToDefault()" id="wa-reset-template-btn" class="text-[11px] font-medium text-gray-600 hover:text-gray-900 bg-gray-100 hover:bg-gray-200 px-2 py-1 rounded-lg flex items-center gap-1 cursor-pointer transition-colors" title="Reset this template to system default">
-                            <i class="fa-solid fa-rotate-left text-gray-500"></i> <span>Reset</span>
+                        <button type="button" onclick="selectWhatsAppTemplate('payment_pending_cod')" id="wa-tpl-btn-payment_pending_cod" class="wa-tpl-btn p-2 rounded-xl border text-[11px] font-medium text-left transition-all cursor-pointer bg-white text-gray-700 border-gray-200 hover:bg-gray-50">
+                            🔄 Shift to COD (Unpaid)
                         </button>
-                        <button type="button" onclick="copyWhatsAppMessageToClipboard()" id="wa-copy-btn" class="text-[11px] font-semibold text-indigo-600 hover:text-indigo-800 bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 px-2 py-1 rounded-lg flex items-center gap-1 cursor-pointer transition-colors">
-                            <i class="fa-regular fa-copy"></i> <span>Copy</span>
+                        <button type="button" onclick="selectWhatsAppTemplate('shipped')" id="wa-tpl-btn-shipped" class="wa-tpl-btn p-2 rounded-xl border text-[11px] font-medium text-left transition-all cursor-pointer bg-white text-gray-700 border-gray-200 hover:bg-gray-50">
+                            🚚 Shipped / AWB
+                        </button>
+                        <button type="button" onclick="selectWhatsAppTemplate('cod_followup')" id="wa-tpl-btn-cod_followup" class="wa-tpl-btn p-2 rounded-xl border text-[11px] font-medium text-left transition-all cursor-pointer bg-white text-gray-700 border-gray-200 hover:bg-gray-50">
+                            💬 COD Follow-up
+                        </button>
+                        <button type="button" onclick="selectWhatsAppTemplate('delivered')" id="wa-tpl-btn-delivered" class="wa-tpl-btn p-2 rounded-xl border text-[11px] font-medium text-left transition-all cursor-pointer bg-white text-gray-700 border-gray-200 hover:bg-gray-50">
+                            🎉 Delivered Review
+                        </button>
+                        <button type="button" onclick="selectWhatsAppTemplate('custom')" id="wa-tpl-btn-custom" class="wa-tpl-btn p-2 rounded-xl border text-[11px] font-medium text-left transition-all cursor-pointer bg-white text-gray-700 border-gray-200 hover:bg-gray-50">
+                            ✏️ Custom Message
                         </button>
                     </div>
                 </div>
-                <textarea id="wa-message-textarea" rows="8" oninput="updateWhatsAppCharCount()" class="w-full p-3 text-xs leading-relaxed font-sans rounded-xl border border-gray-300 focus:outline-none focus:border-emerald-600 focus:ring-1 focus:ring-emerald-600 bg-gray-50/40 text-gray-800" placeholder="Type WhatsApp message here..."></textarea>
-                <div class="flex items-center justify-between text-[10px] text-gray-400 mt-1">
-                    <span>💡 Supports WhatsApp formatting (*bold*, _italic_) & placeholders</span>
-                    <span id="wa-char-count">0 chars</span>
+
+                <!-- Message Editor -->
+                <div>
+                    <div class="flex items-center justify-between mb-1.5 flex-wrap gap-2">
+                        <label class="text-xs font-bold text-gray-800">
+                            <i class="fa-regular fa-comment-dots text-emerald-700 mr-1"></i> Message Body:
+                        </label>
+                        <button type="button" onclick="copyWhatsAppMessageToClipboard()" id="wa-copy-btn" class="text-[11px] font-bold text-emerald-800 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 px-2.5 py-1 rounded-lg flex items-center gap-1 cursor-pointer transition-colors">
+                            <i class="fa-regular fa-copy"></i> <span>Copy</span>
+                        </button>
+                    </div>
+                    <textarea id="wa-message-textarea" rows="7" oninput="updateWhatsAppCharCount()" class="w-full p-3 text-xs leading-relaxed rounded-xl border border-gray-300 focus:outline-none focus:border-emerald-600 focus:ring-2 focus:ring-emerald-500/20 bg-gray-50 text-gray-900" placeholder="Type WhatsApp message here..."></textarea>
+                    <div class="flex items-center justify-between text-[10px] text-gray-400 mt-1">
+                        <span>Formatted for WhatsApp (*bold*, _italic_)</span>
+                        <span id="wa-char-count">0 chars</span>
+                    </div>
                 </div>
             </div>
 
             <!-- Action Buttons -->
-            <div class="flex items-center justify-between pt-2 border-t border-gray-100 flex-wrap gap-2">
-                <button type="button" onclick="openInWhatsAppFallback()" class="px-3 py-2 bg-gray-100 hover:bg-gray-200 text-gray-700 rounded-xl text-xs font-medium transition-colors flex items-center gap-1.5 cursor-pointer" title="Open directly in WhatsApp Web / App as fallback">
-                    <i class="fa-brands fa-whatsapp text-emerald-600"></i>
-                    <span>Open WhatsApp Web</span>
+            <div class="p-4 border-t border-gray-100 bg-gray-50 flex items-center justify-between gap-2 shrink-0">
+                <button type="button" onclick="openInWhatsAppFallback()" class="px-3 py-2.5 bg-white border border-gray-300 hover:bg-gray-100 text-gray-800 rounded-xl text-xs font-bold flex items-center gap-1.5 cursor-pointer">
+                    <i class="fa-brands fa-whatsapp text-emerald-600 text-sm"></i>
+                    <span>WhatsApp Web</span>
                 </button>
-                <div class="flex items-center gap-2">
-                    <button onclick="closeWhatsAppModal()" class="px-3.5 py-2 bg-white border border-[#E5E7EB] text-[#111827] rounded-xl text-xs font-medium hover:bg-gray-50 transition-colors cursor-pointer">
-                        Cancel
-                    </button>
-                    <button onclick="sendWhatsAppViaAPI()" id="wa-send-api-btn" class="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-bold shadow-md hover:shadow-lg transition-all flex items-center gap-1.5 cursor-pointer">
-                        <i class="fa-solid fa-paper-plane text-xs"></i>
-                        <span>Send via WhatsApp (API)</span>
-                    </button>
-                </div>
+                <button type="button" onclick="sendWhatsAppViaAPI()" id="wa-send-api-btn" class="px-4 py-2.5 bg-emerald-700 hover:bg-emerald-800 text-white rounded-xl text-xs font-extrabold shadow-md flex items-center gap-1.5 cursor-pointer">
+                    <i class="fa-solid fa-paper-plane text-xs"></i>
+                    <span>Send via Evolution API</span>
+                </button>
             </div>
         </div>
     </div>
 
-    <!-- CHANGE PRODUCT & EDIT PRICING PANEL MODAL -->
-    <div id="change-product-modal" onclick="if(event.target === this) closeChangeProductModal()" class="fixed inset-0 z-[60] bg-black/60 backdrop-blur-xs hidden flex items-center justify-center p-4">
-        <div class="bg-white rounded-2xl max-w-xl w-full p-5 sm:p-6 border border-indigo-200 shadow-2xl space-y-4 max-h-[92vh] overflow-y-auto custom-scrollbar" onclick="event.stopPropagation()">
-            <!-- Header -->
-            <div class="flex items-center justify-between pb-3 border-b border-gray-100">
-                <div class="flex items-center gap-2.5">
-                    <div class="w-10 h-10 rounded-xl bg-indigo-100 text-indigo-600 flex items-center justify-center text-base shadow-xs">
-                        <i class="fa-solid fa-repeat"></i>
-                    </div>
-                    <div>
-                        <h3 class="font-bold text-sm sm:text-base text-[#111827]">Change Product & Custom Pricing</h3>
-                        <p class="text-[11px] text-gray-500" id="change-product-modal-subtitle">Order #... • Customer: ...</p>
-                    </div>
-                </div>
-                <button onclick="closeChangeProductModal()" class="p-1.5 text-gray-400 hover:text-gray-700 rounded-lg hover:bg-gray-100 transition-colors cursor-pointer">
-                    <i class="fa-solid fa-xmark text-sm"></i>
-                </button>
+    <!-- ========================================== -->
+    <!-- 6. PERMANENT DELETE CONFIRMATION MODAL    -->
+    <!-- ========================================== -->
+    <div id="delete-confirm-modal" onclick="if(event.target === this) closeDeleteModal()" class="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs hidden flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-sm w-full p-6 border border-rose-100 shadow-2xl animate-bottom-sheet" onclick="event.stopPropagation()">
+            <div class="w-12 h-12 rounded-2xl bg-rose-100 text-rose-600 flex items-center justify-center text-xl mx-auto mb-3 shadow-xs">
+                <i class="fa-solid fa-trash-can"></i>
             </div>
+            <h3 class="font-black text-base text-gray-900 text-center mb-1">Permanently Delete Order?</h3>
+            <p class="text-xs text-gray-500 text-center mb-4 leading-relaxed">
+                Order <b id="delete-modal-order-id" class="text-rose-700 font-mono"></b> will be permanently wiped from Firebase Database.
+            </p>
 
-            <!-- Current Product Summary Box -->
-            <div class="bg-gray-50 p-3 rounded-xl border border-gray-200 text-xs">
-                <div class="text-[10px] font-bold text-gray-500 uppercase tracking-wider mb-1">Current Order Snapshot</div>
-                <div class="flex items-center justify-between flex-wrap gap-2">
-                    <div>
-                        <div class="font-bold text-[#111827] text-xs sm:text-sm" id="change-product-current-name">Loading...</div>
-                        <div class="text-[11px] text-gray-500 mt-0.5">
-                            SKU: <b id="change-product-current-sku" class="font-mono text-indigo-700">-</b> • Qty: <b id="change-product-current-qty">-</b>
-                        </div>
-                    </div>
-                    <div class="text-right">
-                        <div class="text-[10px] text-gray-500">Current Total:</div>
-                        <div class="font-bold text-indigo-700 text-sm" id="change-product-current-price">Rs. 0</div>
-                    </div>
-                </div>
-            </div>
-
-            <!-- 1. Select Replacement Product -->
-            <div>
-                <label class="block text-xs font-bold text-[#111827] mb-1.5 flex items-center justify-between">
-                    <span class="flex items-center gap-1.5">
-                        <i class="fa-solid fa-box-open text-indigo-600"></i> Select Product / Quantity Pack:
-                    </span>
-                    <span class="text-[10px] text-indigo-600 font-medium">Auto-loads catalog price</span>
+            <div class="mb-4 bg-rose-50 p-3 rounded-2xl border border-rose-200">
+                <label class="block text-xs font-bold text-rose-900 mb-1.5">
+                    Type <span class="font-mono bg-rose-200 text-rose-950 px-1.5 py-0.5 rounded font-black">DELETE</span> to confirm:
                 </label>
-                <select id="change-product-select" onchange="onProductDropdownChanged()" class="w-full px-3 py-2.5 text-xs bg-white border border-gray-300 rounded-xl focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 font-medium text-gray-900 cursor-pointer shadow-2xs">
-                    <option value="AAB-HAYAT-500ML" data-price="999">AAB-E-HAYAT™ Natural Botanical Juice (1 Bottle 500ml) [Rs. 999]</option>
-                    <option value="AAB-HAYAT-2PACK" data-price="1998">AAB-E-HAYAT™ Botanical Juice (2-Bottle Pack - 1000ml) [Rs. 1,998]</option>
-                    <option value="AAB-HAYAT-3PACK" data-price="2997">AAB-E-HAYAT™ Botanical Juice (3-Bottle Pack - 1500ml) [Rs. 2,997]</option>
-                </select>
+                <input type="text" id="delete-confirm-input" oninput="handleDeleteInputChange(this.value)" placeholder="DELETE" class="w-full px-3 py-2 text-xs rounded-xl border border-rose-300 focus:outline-none focus:border-rose-600 focus:ring-1 focus:ring-rose-600 bg-white font-mono font-bold uppercase text-center">
             </div>
 
-            <!-- 2. Fully Editable Pricing & Delivery Breakdown -->
-            <div class="bg-indigo-50/40 p-3.5 rounded-xl border border-indigo-100 space-y-3">
-                <div class="flex items-center justify-between text-xs font-bold text-indigo-950 pb-1 border-b border-indigo-100/80">
-                    <span class="flex items-center gap-1.5"><i class="fa-solid fa-calculator text-indigo-600"></i> Editable Pricing & Shipping</span>
-                    <span class="text-[10px] text-gray-500 font-normal">Edit any field to customize</span>
-                </div>
-
-                <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
-                    <div>
-                        <label class="block text-[11px] font-bold text-gray-700 mb-1">Quantity:</label>
-                        <input type="number" id="change-product-qty" oninput="recalcChangeProductTotal()" min="1" max="100" value="1" class="w-full px-2.5 py-1.5 text-xs bg-white border border-gray-300 rounded-lg focus:ring-1 focus:ring-indigo-500 font-bold text-[#111827]">
-                    </div>
-                    <div>
-                        <label class="block text-[11px] font-bold text-gray-700 mb-1">Unit Price (Rs):</label>
-                        <input type="number" id="change-product-unit-price" oninput="recalcChangeProductTotal()" min="0" value="559" class="w-full px-2.5 py-1.5 text-xs bg-white border border-gray-300 rounded-lg focus:ring-1 focus:ring-indigo-500 font-bold text-indigo-900">
-                    </div>
-                    <div>
-                        <label class="block text-[11px] font-bold text-gray-700 mb-1">Delivery Fee (Rs):</label>
-                        <input type="number" id="change-product-delivery-charge" oninput="recalcChangeProductTotal()" min="0" value="0" placeholder="0" class="w-full px-2.5 py-1.5 text-xs bg-white border border-gray-300 rounded-lg focus:ring-1 focus:ring-indigo-500 font-bold text-gray-900">
-                    </div>
-                    <div>
-                        <label class="block text-[11px] font-bold text-gray-700 mb-1">Discount (-Rs):</label>
-                        <input type="number" id="change-product-discount" oninput="recalcChangeProductTotal()" min="0" value="0" placeholder="0" class="w-full px-2.5 py-1.5 text-xs bg-white border border-gray-300 rounded-lg focus:ring-1 focus:ring-indigo-500 font-bold text-emerald-700">
-                    </div>
-                </div>
-
-                <!-- Hidden COD input if needed -->
-                <input type="hidden" id="change-product-cod-charge" value="0">
-
-                <!-- Live Calculated Summary Banner -->
-                <div class="bg-white p-3 rounded-lg border border-indigo-200/80 shadow-2xs flex items-center justify-between flex-wrap gap-2 text-xs">
-                    <div class="space-y-0.5 text-gray-600 text-[11px]">
-                        <div>Subtotal: <b id="preview-change-subtotal" class="text-gray-900">Rs. 559</b> • Delivery: <b id="preview-change-shipping" class="text-gray-900">FREE</b></div>
-                        <div>Discount: <b id="preview-change-discount" class="text-emerald-700">Rs. 0</b> • COD Fee: <b id="preview-change-cod" class="text-gray-900">Rs. 0</b></div>
-                    </div>
-                    <div class="text-right">
-                        <div class="text-[10px] text-gray-500 font-medium">Final Order Amount:</div>
-                        <div class="text-lg font-black text-indigo-700" id="change-product-final-total">Rs. 559</div>
-                    </div>
-                </div>
-            </div>
-
-            <!-- 3. Reason & Notes Field -->
-            <div>
-                <label class="block text-xs font-bold text-[#111827] mb-1">Reason / Notes:</label>
-                <input type="text" id="change-product-reason" value="Customer requested language/product change" placeholder="e.g. Changed to Urdu Kit with Free Shipping" class="w-full px-3 py-2 text-xs bg-white border border-gray-300 rounded-xl focus:ring-2 focus:ring-indigo-500 text-gray-800">
-            </div>
-
-            <!-- 4. Shiprocket Auto-Sync Banner -->
-            <div class="bg-indigo-50/70 p-3 rounded-xl border border-indigo-100 text-xs space-y-1" id="change-product-sr-notice">
-                <div class="font-bold text-indigo-900 flex items-center gap-1.5">
-                    <i class="fa-solid fa-truck text-indigo-600"></i> Shiprocket Live Sync
-                </div>
-                <p class="text-indigo-800 text-[11px] leading-relaxed" id="change-product-sr-msg">
-                    Updated product SKU, unit price, package weight, and delivery amount will sync directly with Shiprocket API.
-                </p>
-            </div>
-
-            <!-- Action Buttons -->
-            <div class="flex items-center justify-end gap-2 pt-2 border-t border-gray-100">
-                <button type="button" onclick="closeChangeProductModal()" class="px-4 py-2.5 bg-white border border-[#E5E7EB] text-[#111827] rounded-xl text-xs font-medium hover:bg-gray-50 transition-colors cursor-pointer">
+            <div class="grid grid-cols-2 gap-2">
+                <button onclick="closeDeleteModal()" class="w-full py-2.5 bg-white border border-gray-200 text-gray-700 rounded-xl text-xs font-bold hover:bg-gray-100 cursor-pointer">
                     Cancel
                 </button>
-                <button type="button" onclick="submitChangeProduct()" id="btn-save-change-product" class="px-5 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-xs font-bold shadow-md hover:shadow-lg transition-all flex items-center gap-1.5 cursor-pointer">
-                    <i class="fa-solid fa-check text-xs"></i>
-                    <span>Save & Update Order (<span id="btn-save-total-preview">Rs. 559</span>)</span>
+                <button onclick="executePermanentDeleteOrder()" id="delete-confirm-btn" disabled class="w-full py-2.5 bg-rose-600 hover:bg-rose-700 text-white rounded-xl text-xs font-extrabold shadow-sm disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer">
+                    Delete Forever
                 </button>
             </div>
         </div>
@@ -1183,15 +1058,14 @@
             }
         }
 
-        // Render Table Rows
+        // Render Table Rows & Mobile Order Cards
         function renderOrdersTable(orders, summary) {
             const tbody = document.getElementById('orders-table-body');
+            const mobileContainer = document.getElementById('orders-mobile-cards');
             const countSummary = document.getElementById('table-count-summary');
             const revSummary = document.getElementById('table-revenue-summary');
             const deliveredSummary = document.getElementById('table-delivered-summary');
             const itemsSummary = document.getElementById('table-items-summary');
-
-            if (!tbody) return;
 
             // Calculate live totals from list
             let totalRev = 0;
@@ -1218,194 +1092,321 @@
             }
 
             if (countSummary) countSummary.textContent = `Showing ${orders.length} ${orders.length === 1 ? 'order' : 'orders'}`;
-            if (revSummary) revSummary.textContent = `Filtered Booked: Rs. ${totalRev.toLocaleString('en-IN', { minimumFractionDigits: 2 })}`;
-            if (deliveredSummary) deliveredSummary.textContent = `Delivered: Rs. ${deliveredRev.toLocaleString('en-IN', { minimumFractionDigits: 2 })}`;
+            if (revSummary) revSummary.textContent = `Filtered Booked: ₹${totalRev.toLocaleString('en-IN', { minimumFractionDigits: 2 })}`;
+            if (deliveredSummary) deliveredSummary.textContent = `Delivered: ₹${deliveredRev.toLocaleString('en-IN', { minimumFractionDigits: 2 })}`;
             if (itemsSummary) itemsSummary.textContent = `${totalUnits} Total Units`;
 
             if (orders.length === 0) {
-                tbody.innerHTML = `
-                    <tr>
-                        <td colspan="8" class="text-center py-12 text-gray-400">
-                            <i class="fa-solid fa-box-open text-2xl mb-2 text-gray-300"></i>
-                            <div class="text-xs font-medium">No matching orders found for selected criteria.</div>
-                        </td>
-                    </tr>
+                const emptyHtml = `
+                    <div class="bg-white rounded-2xl p-8 text-center text-gray-400 border border-gray-200/80 shadow-xs">
+                        <i class="fa-solid fa-box-open text-3xl mb-2 text-gray-300"></i>
+                        <div class="text-xs font-bold text-gray-700">No matching orders found</div>
+                        <p class="text-[11px] text-gray-400 mt-1">Try switching date preset or changing filter criteria.</p>
+                    </div>
                 `;
+                if (tbody) {
+                    tbody.innerHTML = `
+                        <tr>
+                            <td colspan="8" class="text-center py-12 text-gray-400">
+                                <i class="fa-solid fa-box-open text-2xl mb-2 text-gray-300"></i>
+                                <div class="text-xs font-medium">No matching orders found for selected criteria.</div>
+                            </td>
+                        </tr>
+                    `;
+                }
+                if (mobileContainer) {
+                    mobileContainer.innerHTML = emptyHtml;
+                }
                 return;
             }
 
-            tbody.innerHTML = orders.map(order => {
-                const orderId = order.orderId || 'N/A';
-                const dateStr = order.createdAt ? new Date(order.createdAt).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' }) : '-';
-                const customerName = (order.customer && order.customer.name) || 'Customer';
-                const customerPhone = (order.customer && order.customer.phone) || '-';
-                const customerAddr = (order.customer && (order.customer.address || [order.customer.city, order.customer.pincode].filter(Boolean).join(' - '))) || '';
-                const itemsCount = (order.items || []).reduce((s, i) => s + (i.quantity || 1), 0);
-                const itemsNames = (order.items || []).map(i => `${i.name || i.variantName} (x${i.quantity || 1})`).join(', ');
-                const total = order.pricing ? `Rs. ${parseFloat(order.pricing.total).toFixed(2)}` : 'Rs. 0.00';
-                
-                // Robust Payment Method & COD Detection (Unified Helper)
-                const isCod = getOrderIsCod(order);
-                const prov = (order.payment?.provider || order.payment?.method || (isCod ? 'cod' : 'online')).toLowerCase();
+            // Desktop Table Rows HTML
+            if (tbody) {
+                tbody.innerHTML = orders.map(order => {
+                    const orderId = order.orderId || 'N/A';
+                    const dateStr = order.createdAt ? new Date(order.createdAt).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' }) : '-';
+                    const customerName = (order.customer && order.customer.name) || 'Customer';
+                    const customerPhone = (order.customer && order.customer.phone) || '-';
+                    const customerCity = (order.customer && order.customer.city) || '';
+                    const customerPincode = (order.customer && order.customer.pincode) || '';
+                    const customerAddr = (order.customer && (order.customer.address || [customerCity, customerPincode].filter(Boolean).join(' - '))) || '';
+                    const itemsCount = (order.items || []).reduce((s, i) => s + (i.quantity || 1), 0);
+                    const itemsNames = (order.items || []).map(i => `${i.name || i.variantName} (x${i.quantity || 1})`).join(', ');
+                    const total = order.pricing ? `₹${parseFloat(order.pricing.total).toFixed(2)}` : '₹0.00';
+                    
+                    const isCod = getOrderIsCod(order);
+                    const paymentStatus = ((order.payment && order.payment.status) || (isCod ? 'COD_PENDING' : 'PENDING')).toUpperCase();
+                    const shippingStatus = ((order.shipping && order.shipping.status) || 'NOT_BOOKED').toUpperCase();
+                    const awb = order.shipping && order.shipping.awb;
+                    const courierName = order.shipping && order.shipping.courierName;
+                    const status = (order.status || 'PENDING').toUpperCase();
+                    const isDelivered = status === 'DELIVERED';
+                    const isCodOtpPending = isCod && (status === 'OTP_NOT_VERIFIED' || paymentStatus === 'OTP_NOT_VERIFIED' || shippingStatus === 'OTP_NOT_VERIFIED');
+                    const isOnlinePaid = !isCod && (paymentStatus === 'CAPTURED' || paymentStatus === 'PAID_ONLINE' || status === 'CONFIRMED' || status === 'PAYMENT_CAPTURED' || status === 'SHIPMENT_BOOKED' || status === 'SHIPPED' || status === 'DELIVERED' || status === 'IN_TRANSIT' || status === 'OUT_FOR_DELIVERY' || Boolean(order.payment && (order.payment.cashfreePaymentId || order.payment.cashfree_payment_id || order.payment.payment_id || order.payment.razorpayPaymentId || order.payment.status === 'CAPTURED' || order.payment.status === 'PAID_ONLINE')));
 
-                const paymentStatus = ((order.payment && order.payment.status) || (isCod ? 'COD_PENDING' : 'PENDING')).toUpperCase();
-                const shippingStatus = ((order.shipping && order.shipping.status) || 'NOT_BOOKED').toUpperCase();
-                const awb = order.shipping && order.shipping.awb;
-                const courierName = order.shipping && order.shipping.courierName;
-                const status = (order.status || 'PENDING').toUpperCase();
-                const isDelivered = status === 'DELIVERED';
-                const isCodOtpPending = isCod && (status === 'OTP_NOT_VERIFIED' || paymentStatus === 'OTP_NOT_VERIFIED' || shippingStatus === 'OTP_NOT_VERIFIED');
-                const isOnlinePaid = !isCod && (paymentStatus === 'CAPTURED' || paymentStatus === 'PAID_ONLINE' || status === 'CONFIRMED' || status === 'PAYMENT_CAPTURED' || status === 'SHIPMENT_BOOKED' || status === 'SHIPPED' || status === 'DELIVERED' || status === 'IN_TRANSIT' || status === 'OUT_FOR_DELIVERY' || Boolean(order.payment && (order.payment.cashfreePaymentId || order.payment.cashfree_payment_id || order.payment.payment_id || order.payment.razorpayPaymentId || order.payment.status === 'CAPTURED' || order.payment.status === 'PAID_ONLINE')));
-                const isOnlinePendingPayment = !isCod && !isOnlinePaid && status !== 'CANCELLED';
+                    let paymentBadge = '';
+                    let shippingDisplay = '';
 
-
-                let paymentBadge = '';
-                let shippingDisplay = '';
-
-                if (isCod) {
-                    if (isCodOtpPending) {
-                        paymentBadge = `<span class="px-2 py-0.5 rounded text-[10px] font-bold bg-amber-100 text-amber-900 border border-amber-300 flex items-center gap-1"><i class="fa-solid fa-clock text-[9px]"></i> COD (OTP Not Verified)</span>`;
-                        shippingDisplay = `<div class="text-[10px] font-bold text-amber-700 flex items-center gap-1"><i class="fa-solid fa-triangle-exclamation text-amber-600"></i> OTP Not Entered</div>`;
-                    } else if (isDelivered) {
-                        paymentBadge = `<span class="px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-100 text-emerald-800 border border-emerald-300">COD</span>`;
-                        shippingDisplay = `
-                            <div class="font-mono text-[11px] font-bold text-emerald-700">${awb || 'Delivered'}</div>
-                            <div class="text-[10px] text-emerald-700 font-semibold flex items-center gap-1"><i class="fa-solid fa-circle-check text-[9px]"></i> Settled</div>
-                        `;
-                    } else if (awb || (order.shipping && order.shipping.shiprocketOrderId) || ['SHIPMENT_BOOKED', 'SHIPPED', 'IN_TRANSIT'].includes(status)) {
-                        paymentBadge = `<span class="px-2 py-0.5 rounded text-[10px] font-bold bg-amber-50 text-amber-800 border border-amber-200">COD</span>`;
-                        shippingDisplay = `
-                            <div class="font-mono text-[11px] font-bold text-indigo-700">${awb || 'Shiprocket Booked'}</div>
-                            <div class="text-[10px] text-emerald-700 font-semibold flex items-center gap-1"><i class="fa-solid fa-circle-check text-[9px]"></i> ${courierName || 'OTP Verified'}</div>
-                        `;
-                    } else if (status === 'CANCELLED') {
-                        paymentBadge = `<span class="px-2 py-0.5 rounded text-[10px] font-semibold bg-gray-100 text-gray-600">COD (Cancelled)</span>`;
-                        shippingDisplay = `<span class="text-[10px] text-rose-700 font-semibold">Cancelled</span>`;
-                    } else {
-                        paymentBadge = `<span class="px-2 py-0.5 rounded text-[10px] font-bold bg-amber-50 text-amber-800 border border-amber-200">COD</span>`;
-                        shippingDisplay = `<span class="text-[10px] text-amber-800 font-semibold"><i class="fa-solid fa-clock text-[9px]"></i> Processing Dispatch</span>`;
-                    }
-                } else {
-                    // Online (Razorpay)
-                    if (status === 'PAYMENT_FAILED' || paymentStatus === 'FAILED' || status.includes('FAIL')) {
-                        paymentBadge = `<span class="px-2 py-0.5 rounded text-[10px] font-bold bg-rose-100 text-rose-800 border border-rose-300 flex items-center gap-1"><i class="fa-solid fa-circle-xmark text-[9px]"></i> Payment Failed</span>`;
-                        shippingDisplay = `<span class="text-[10px] text-rose-600 font-medium">Gateway Declined</span>`;
-                    } else if (status === 'PAYMENT_PENDING' || paymentStatus === 'PENDING' || status === 'AWAITING_PAYMENT') {
-                        paymentBadge = `<span class="px-2 py-0.5 rounded text-[10px] font-bold bg-amber-50 text-amber-700 border border-amber-200">⏳ Payment Pending</span>`;
-                        shippingDisplay = `<span class="text-[10px] font-semibold text-gray-400">Awaiting Online Payment</span>`;
-                    } else if (status === 'CANCELLED') {
-                        paymentBadge = `<span class="px-2 py-0.5 rounded text-[10px] font-semibold bg-gray-100 text-gray-600">Online (Cancelled)</span>`;
-                        shippingDisplay = `<span class="text-[10px] text-rose-700 font-semibold">Cancelled</span>`;
-                    } else if (isOnlinePaid || isDelivered || status === 'PAID') {
-                        paymentBadge = `<span class="px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">⚡ Online (5% OFF)</span>`;
-                        if (awb || (order.shipping && order.shipping.shiprocketOrderId)) {
+                    if (isCod) {
+                        if (isCodOtpPending) {
+                            paymentBadge = `<span class="px-2 py-0.5 rounded text-[10px] font-bold bg-amber-100 text-amber-900 border border-amber-300 flex items-center gap-1"><i class="fa-solid fa-clock text-[9px]"></i> COD (OTP Not Verified)</span>`;
+                            shippingDisplay = `<div class="text-[10px] font-bold text-amber-700 flex items-center gap-1"><i class="fa-solid fa-triangle-exclamation text-amber-600"></i> OTP Not Entered</div>`;
+                        } else if (isDelivered) {
+                            paymentBadge = `<span class="px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-100 text-emerald-800 border border-emerald-300">COD</span>`;
                             shippingDisplay = `
-                                <div class="font-mono text-[11px] font-bold text-indigo-700">${awb || 'Booked'}</div>
-                                <div class="text-[10px] text-emerald-700 font-semibold flex items-center gap-1"><i class="fa-solid fa-truck-fast text-[9px]"></i> ${courierName || 'Shiprocket'}</div>
+                                <div class="font-mono text-[11px] font-bold text-emerald-700">${awb || 'Delivered'}</div>
+                                <div class="text-[10px] text-emerald-700 font-semibold flex items-center gap-1"><i class="fa-solid fa-circle-check text-[9px]"></i> Settled</div>
                             `;
+                        } else if (awb || (order.shipping && order.shipping.shiprocketOrderId) || ['SHIPMENT_BOOKED', 'SHIPPED', 'IN_TRANSIT'].includes(status)) {
+                            paymentBadge = `<span class="px-2 py-0.5 rounded text-[10px] font-bold bg-amber-50 text-amber-800 border border-amber-200">COD</span>`;
+                            shippingDisplay = `
+                                <div class="font-mono text-[11px] font-bold text-emerald-700">${awb || 'Shiprocket Booked'}</div>
+                                <div class="text-[10px] text-emerald-700 font-semibold flex items-center gap-1"><i class="fa-solid fa-circle-check text-[9px]"></i> ${courierName || 'OTP Verified'}</div>
+                            `;
+                        } else if (status === 'CANCELLED') {
+                            paymentBadge = `<span class="px-2 py-0.5 rounded text-[10px] font-semibold bg-gray-100 text-gray-600">COD (Cancelled)</span>`;
+                            shippingDisplay = `<span class="text-[10px] text-rose-700 font-semibold">Cancelled</span>`;
                         } else {
-                            shippingDisplay = `<span class="text-[10px] font-semibold text-blue-700 bg-blue-50 px-2 py-0.5 rounded border border-blue-200">Ready to Dispatch</span>`;
+                            paymentBadge = `<span class="px-2 py-0.5 rounded text-[10px] font-bold bg-amber-50 text-amber-800 border border-amber-200">COD</span>`;
+                            shippingDisplay = `<span class="text-[10px] text-amber-800 font-semibold"><i class="fa-solid fa-clock text-[9px]"></i> Processing Dispatch</span>`;
                         }
                     } else {
-                        paymentBadge = `<span class="px-2 py-0.5 rounded text-[10px] font-bold bg-amber-50 text-amber-700 border border-amber-200">⏳ Payment Pending</span>`;
-                        shippingDisplay = `<span class="text-[10px] font-semibold text-gray-400">Awaiting Online Payment</span>`;
+                        if (status === 'PAYMENT_FAILED' || paymentStatus === 'FAILED' || status.includes('FAIL')) {
+                            paymentBadge = `<span class="px-2 py-0.5 rounded text-[10px] font-bold bg-rose-100 text-rose-800 border border-rose-300 flex items-center gap-1"><i class="fa-solid fa-circle-xmark text-[9px]"></i> Payment Failed</span>`;
+                            shippingDisplay = `<span class="text-[10px] text-rose-600 font-medium">Gateway Declined</span>`;
+                        } else if (status === 'PAYMENT_PENDING' || paymentStatus === 'PENDING' || status === 'AWAITING_PAYMENT') {
+                            paymentBadge = `<span class="px-2 py-0.5 rounded text-[10px] font-bold bg-amber-50 text-amber-700 border border-amber-200">⏳ Payment Pending</span>`;
+                            shippingDisplay = `<span class="text-[10px] font-semibold text-gray-400">Awaiting Online Payment</span>`;
+                        } else if (status === 'CANCELLED') {
+                            paymentBadge = `<span class="px-2 py-0.5 rounded text-[10px] font-semibold bg-gray-100 text-gray-600">Online (Cancelled)</span>`;
+                            shippingDisplay = `<span class="text-[10px] text-rose-700 font-semibold">Cancelled</span>`;
+                        } else if (isOnlinePaid || isDelivered || status === 'PAID') {
+                            paymentBadge = `<span class="px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">⚡ Online (5% OFF)</span>`;
+                            if (awb || (order.shipping && order.shipping.shiprocketOrderId)) {
+                                shippingDisplay = `
+                                    <div class="font-mono text-[11px] font-bold text-emerald-700">${awb || 'Booked'}</div>
+                                    <div class="text-[10px] text-emerald-700 font-semibold flex items-center gap-1"><i class="fa-solid fa-truck-fast text-[9px]"></i> ${courierName || 'Shiprocket'}</div>
+                                `;
+                            } else {
+                                shippingDisplay = `<span class="text-[10px] font-semibold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded border border-emerald-200">Ready to Dispatch</span>`;
+                            }
+                        } else {
+                            paymentBadge = `<span class="px-2 py-0.5 rounded text-[10px] font-bold bg-amber-50 text-amber-700 border border-amber-200">⏳ Payment Pending</span>`;
+                            shippingDisplay = `<span class="text-[10px] font-semibold text-gray-400">Awaiting Online Payment</span>`;
+                        }
                     }
-                }
 
-                // 1-Click Delivered Toggle Button Cell
-                let deliveredActionCell = '';
-                if (status === 'CANCELLED') {
-                    deliveredActionCell = `<span class="px-2 py-1 rounded text-[10px] font-bold bg-rose-50 text-rose-700 border border-rose-200">CANCELLED</span>`;
-                } else if (isCodOtpPending) {
-                    deliveredActionCell = `<span class="text-[10px] text-amber-700 font-semibold bg-amber-50 px-2 py-1 rounded border border-amber-200">OTP Pending</span>`;
-                } else if (isDelivered) {
-                    deliveredActionCell = `
-                        <button onclick="toggleDeliveredStatus('${orderId}', false)" class="px-2.5 py-1 bg-emerald-600 hover:bg-rose-600 text-white rounded-lg text-[11px] font-bold transition-all shadow-2xs flex items-center gap-1 cursor-pointer group" title="Click to Uncheck / Revert Delivery status">
-                            <i class="fa-solid fa-circle-check text-xs group-hover:hidden"></i>
-                            <i class="fa-solid fa-rotate-left text-xs hidden group-hover:inline"></i>
-                            <span class="group-hover:hidden">Delivered</span>
-                            <span class="hidden group-hover:inline">Revert</span>
-                        </button>
-                    `;
-                } else {
-                    deliveredActionCell = `
-                        <button onclick="toggleDeliveredStatus('${orderId}', true)" class="px-2.5 py-1 bg-white hover:bg-emerald-50 text-gray-700 hover:text-emerald-700 border border-gray-300 hover:border-emerald-500 rounded-lg text-[11px] font-semibold transition-all flex items-center gap-1 cursor-pointer shadow-2xs" title="Click to mark this order as Delivered">
-                            <i class="fa-regular fa-circle-check text-gray-400"></i>
-                            <span>Mark Delivered</span>
-                        </button>
-                    `;
-                }
-
-                return `
-                    <tr class="hover:bg-gray-50/70 transition-colors ${isDelivered ? 'bg-emerald-50/20' : (isCodOtpPending ? 'bg-amber-50/20' : '')}">
-                        <td class="py-3 px-4 font-mono font-bold text-indigo-600">
-                            <button onclick="openOrderDetail('${orderId}')" class="hover:underline text-left cursor-pointer">
-                                ${orderId}
+                    // 1-Click Delivered Toggle Button Cell
+                    let deliveredActionCell = '';
+                    if (status === 'CANCELLED') {
+                        deliveredActionCell = `<span class="px-2 py-1 rounded text-[10px] font-bold bg-rose-50 text-rose-700 border border-rose-200">CANCELLED</span>`;
+                    } else if (isCodOtpPending) {
+                        deliveredActionCell = `<span class="text-[10px] text-amber-700 font-semibold bg-amber-50 px-2 py-1 rounded border border-amber-200">OTP Pending</span>`;
+                    } else if (isDelivered) {
+                        deliveredActionCell = `
+                            <button onclick="toggleDeliveredStatus('${orderId}', false)" class="px-2.5 py-1 bg-emerald-600 hover:bg-rose-600 text-white rounded-lg text-[11px] font-bold transition-all shadow-2xs flex items-center gap-1 cursor-pointer group" title="Click to Uncheck / Revert Delivery status">
+                                <i class="fa-solid fa-circle-check text-xs group-hover:hidden"></i>
+                                <i class="fa-solid fa-rotate-left text-xs hidden group-hover:inline"></i>
+                                <span class="group-hover:hidden">Delivered</span>
+                                <span class="hidden group-hover:inline">Revert</span>
                             </button>
-                            <div class="text-[10px] font-normal text-gray-500 font-sans mt-0.5">${dateStr}</div>
-                        </td>
-                        <td class="py-3 px-4">
-                            <div class="flex items-center gap-2">
-                                <div class="w-6 h-6 rounded-full bg-gray-100 text-gray-700 font-bold text-[10px] flex items-center justify-center">
-                                    ${customerName[0] || 'C'}
+                        `;
+                    } else {
+                        deliveredActionCell = `
+                            <button onclick="toggleDeliveredStatus('${orderId}', true)" class="px-2.5 py-1 bg-white hover:bg-emerald-50 text-gray-700 hover:text-emerald-700 border border-gray-300 hover:border-emerald-500 rounded-lg text-[11px] font-semibold transition-all flex items-center gap-1 cursor-pointer shadow-2xs" title="Click to mark this order as Delivered">
+                                <i class="fa-regular fa-circle-check text-gray-400"></i>
+                                <span>Mark Delivered</span>
+                            </button>
+                        `;
+                    }
+
+                    return `
+                        <tr class="hover:bg-gray-50/70 transition-colors ${isDelivered ? 'bg-emerald-50/20' : (isCodOtpPending ? 'bg-amber-50/20' : '')}">
+                            <td class="py-3 px-4 font-mono font-bold text-emerald-800">
+                                <button onclick="openOrderDetail('${orderId}')" class="hover:underline text-left cursor-pointer">
+                                    ${orderId}
+                                </button>
+                                <div class="text-[10px] font-normal text-gray-500 font-sans mt-0.5">${dateStr}</div>
+                            </td>
+                            <td class="py-3 px-4">
+                                <div class="flex items-center gap-2">
+                                    <div class="w-6 h-6 rounded-full bg-emerald-100 text-emerald-800 font-bold text-[10px] flex items-center justify-center shrink-0">
+                                        ${customerName[0] || 'C'}
+                                    </div>
+                                    <div class="min-w-0">
+                                        <div class="font-semibold text-gray-900 truncate">${customerName}</div>
+                                        <div class="text-[10px] text-gray-500 truncate">${customerPhone} • ${customerCity} ${customerPincode}</div>
+                                    </div>
                                 </div>
-                                <div>
-                                    <div class="font-semibold text-[#111827]">${customerName}</div>
-                                    <div class="text-[10px] text-gray-500">${customerPhone} • ${customerCity} ${customerPincode}</div>
+                            </td>
+                            <td class="py-3 px-4 max-w-[180px]">
+                                <div class="font-medium truncate" title="${itemsNames}">${itemsNames || 'Items'}</div>
+                                <div class="text-[10px] text-gray-500">${itemsCount} ${itemsCount === 1 ? 'unit' : 'units'}</div>
+                            </td>
+                            <td class="py-3 px-4 font-bold text-gray-900">${total}</td>
+                            <td class="py-3 px-4">${paymentBadge}</td>
+                            <td class="py-3 px-4">${shippingDisplay}</td>
+                            <td class="py-3 px-4">${deliveredActionCell}</td>
+                            <td class="py-3 px-4 text-right">
+                                <div class="flex items-center justify-end gap-1.5 flex-wrap">
+                                    <button onclick="openWhatsAppModal('${orderId}')" class="px-2 py-1 bg-emerald-50 hover:bg-emerald-100 border border-emerald-300 text-emerald-800 rounded-lg text-[11px] font-semibold transition-colors flex items-center gap-1 cursor-pointer" title="Send WhatsApp Message">
+                                        <i class="fa-brands fa-whatsapp text-emerald-600 text-xs"></i> WhatsApp
+                                    </button>
+                                    ${!order.shipping?.shiprocketOrderId && status !== 'CANCELLED' ? `
+                                        <button onclick="moveOrderToShiprocket('${orderId}')" class="px-2 py-1 bg-emerald-800 hover:bg-emerald-900 text-white rounded-lg text-[11px] font-semibold transition-colors flex items-center gap-1 cursor-pointer" title="Move this order to Shiprocket">
+                                            <i class="fa-solid fa-truck-fast text-xs"></i> Shiprocket
+                                        </button>
+                                    ` : ''}
+                                    ${order.shipping && order.shipping.shiprocketOrderId ? `
+                                        <a href="${WORKER_BASE}/api/shipments/${orderId}/label?redirect=1" target="_blank" class="px-2 py-1 bg-blue-50 hover:bg-blue-100 border border-blue-200 text-blue-700 rounded-lg text-[11px] font-semibold transition-colors flex items-center gap-1 cursor-pointer" title="Download Shipping Label">
+                                            <i class="fa-solid fa-tag text-xs"></i> Label
+                                        </a>
+                                        <a href="${WORKER_BASE}/api/shipments/${orderId}/invoice?redirect=1" target="_blank" class="px-2 py-1 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-emerald-700 rounded-lg text-[11px] font-semibold transition-colors flex items-center gap-1 cursor-pointer" title="Download Tax Invoice">
+                                            <i class="fa-solid fa-file-invoice text-xs"></i> Invoice
+                                        </a>
+                                    ` : ''}
+                                    <button onclick="openOrderDetail('${orderId}')" class="px-2 py-1 bg-white hover:bg-gray-100 border border-gray-200 text-gray-700 rounded-lg text-[11px] font-medium transition-colors cursor-pointer" title="View full details">
+                                        View
+                                    </button>
+                                    ${status !== 'CANCELLED' ? `
+                                        <button onclick="promptCancelOrder('${orderId}')" class="px-2 py-1 bg-white hover:bg-amber-50 border border-amber-200 text-amber-700 rounded-lg text-[11px] font-medium transition-colors cursor-pointer" title="Cancel this order">
+                                            Cancel
+                                        </button>
+                                    ` : ''}
+                                    <button onclick="promptPermanentDeleteOrder('${orderId}')" class="px-2 py-1 bg-white hover:bg-rose-50 border border-rose-200 text-rose-600 rounded-lg text-[11px] font-medium transition-colors cursor-pointer" title="Permanently delete order from database">
+                                        <i class="fa-solid fa-trash-can text-[10px]"></i>
+                                    </button>
+                                </div>
+                            </td>
+                        </tr>
+                    `;
+                }).join('');
+            }
+
+            // Mobile Cards HTML (<768px screens)
+            if (mobileContainer) {
+                mobileContainer.innerHTML = orders.map(order => {
+                    const orderId = order.orderId || 'N/A';
+                    const dateStr = order.createdAt ? new Date(order.createdAt).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : '-';
+                    const customerName = (order.customer && order.customer.name) || 'Customer';
+                    const customerPhone = (order.customer && order.customer.phone) || '';
+                    const cleanPhone = String(customerPhone).replace(/\D/g, '');
+                    const customerCity = (order.customer && order.customer.city) || '';
+                    const customerPincode = (order.customer && order.customer.pincode) || '';
+                    const customerAddr = (order.customer && (order.customer.address || [customerCity, customerPincode].filter(Boolean).join(' - '))) || '';
+                    const itemsCount = (order.items || []).reduce((s, i) => s + (i.quantity || 1), 0);
+                    const itemsNames = (order.items || []).map(i => `${i.name || i.variantName} (x${i.quantity || 1})`).join(', ');
+                    const total = order.pricing ? `₹${parseFloat(order.pricing.total).toFixed(2)}` : '₹0.00';
+
+                    const isCod = getOrderIsCod(order);
+                    const paymentStatus = ((order.payment && order.payment.status) || (isCod ? 'COD_PENDING' : 'PENDING')).toUpperCase();
+                    const status = (order.status || 'PENDING').toUpperCase();
+                    const isDelivered = status === 'DELIVERED';
+                    const isOnlinePaid = !isCod && (paymentStatus === 'CAPTURED' || paymentStatus === 'PAID_ONLINE' || status === 'CONFIRMED' || status === 'PAYMENT_CAPTURED' || status === 'SHIPMENT_BOOKED' || status === 'SHIPPED' || status === 'DELIVERED' || status === 'IN_TRANSIT' || Boolean(order.payment && (order.payment.cashfreePaymentId || order.payment.razorpayPaymentId || order.payment.status === 'CAPTURED' || order.payment.status === 'PAID_ONLINE')));
+
+                    let statusBadge = '';
+                    if (isDelivered) {
+                        statusBadge = `<span class="px-2 py-0.5 rounded-full text-[9.5px] font-black bg-emerald-600 text-white flex items-center gap-1"><i class="fa-solid fa-circle-check text-[9px]"></i> Delivered</span>`;
+                    } else if (status === 'CANCELLED') {
+                        statusBadge = `<span class="px-2 py-0.5 rounded-full text-[9.5px] font-bold bg-rose-100 text-rose-700 border border-rose-200">Cancelled</span>`;
+                    } else if (status === 'PAYMENT_FAILED') {
+                        statusBadge = `<span class="px-2 py-0.5 rounded-full text-[9.5px] font-bold bg-rose-100 text-rose-800 border border-rose-300 flex items-center gap-1"><i class="fa-solid fa-circle-xmark text-[9px]"></i> Failed</span>`;
+                    } else if (status === 'PAYMENT_PENDING') {
+                        statusBadge = `<span class="px-2 py-0.5 rounded-full text-[9.5px] font-bold bg-amber-100 text-amber-800 border border-amber-200">⏳ Pending</span>`;
+                    } else if (isOnlinePaid) {
+                        statusBadge = `<span class="px-2 py-0.5 rounded-full text-[9.5px] font-bold bg-emerald-100 text-emerald-800 border border-emerald-300">⚡ Paid Online</span>`;
+                    } else if (isCod) {
+                        statusBadge = `<span class="px-2 py-0.5 rounded-full text-[9.5px] font-bold bg-amber-50 text-amber-800 border border-amber-200">💵 COD Booked</span>`;
+                    } else {
+                        statusBadge = `<span class="px-2 py-0.5 rounded-full text-[9.5px] font-medium bg-gray-100 text-gray-700">${status}</span>`;
+                    }
+
+                    // Mobile Delivered Toggle Button
+                    let mobileDeliveredBtn = '';
+                    if (status !== 'CANCELLED') {
+                        if (isDelivered) {
+                            mobileDeliveredBtn = `
+                                <button onclick="toggleDeliveredStatus('${orderId}', false)" class="flex-1 py-2 px-3 bg-emerald-600 active:bg-rose-600 text-white rounded-xl text-xs font-bold transition-all shadow-xs flex items-center justify-center gap-1.5 cursor-pointer">
+                                    <i class="fa-solid fa-circle-check"></i>
+                                    <span>Delivered ✓</span>
+                                </button>
+                            `;
+                        } else {
+                            mobileDeliveredBtn = `
+                                <button onclick="toggleDeliveredStatus('${orderId}', true)" class="flex-1 py-2 px-3 bg-emerald-50 active:bg-emerald-100 text-emerald-800 border border-emerald-300 rounded-xl text-xs font-bold transition-all shadow-2xs flex items-center justify-center gap-1.5 cursor-pointer">
+                                    <i class="fa-regular fa-circle-check text-emerald-600"></i>
+                                    <span>Mark Delivered</span>
+                                </button>
+                            `;
+                        }
+                    }
+
+                    return `
+                        <div class="bg-white rounded-2xl border border-gray-200/90 p-3.5 sm:p-4 shadow-xs hover:shadow-sm transition-shadow space-y-2.5 ${isDelivered ? 'bg-emerald-50/10' : ''}">
+                            <!-- Header: Order ID & Date -->
+                            <div class="flex items-center justify-between pb-2 border-b border-gray-100">
+                                <div class="flex items-center gap-2">
+                                    <button onclick="openOrderDetail('${orderId}')" class="font-mono font-extrabold text-xs text-emerald-900 bg-emerald-50 px-2 py-0.5 rounded-lg border border-emerald-200 flex items-center gap-1 cursor-pointer">
+                                        <i class="fa-solid fa-receipt text-[10px] text-emerald-700"></i>
+                                        <span>#${orderId}</span>
+                                    </button>
+                                    ${statusBadge}
+                                </div>
+                                <div class="text-[10.5px] text-gray-400 font-medium">${dateStr}</div>
+                            </div>
+
+                            <!-- Customer Information & 1-Tap Quick Action Buttons -->
+                            <div class="flex items-center justify-between gap-2">
+                                <div class="min-w-0 flex-1">
+                                    <div class="font-bold text-xs sm:text-sm text-gray-900 truncate flex items-center gap-1.5">
+                                        <div class="w-5 h-5 rounded-full bg-emerald-100 text-emerald-800 font-bold text-[9px] flex items-center justify-center shrink-0">
+                                            ${customerName[0] || 'C'}
+                                        </div>
+                                        <span class="truncate">${customerName}</span>
+                                    </div>
+                                    <div class="text-[10.5px] text-gray-500 truncate mt-0.5 flex items-center gap-1 pl-6">
+                                        <i class="fa-solid fa-location-dot text-gray-400 text-[9px]"></i>
+                                        <span class="truncate">${customerAddr || customerCity || 'Address on file'}</span>
+                                    </div>
+                                </div>
+
+                                <!-- 1-Tap Phone Call & 1-Tap WhatsApp -->
+                                <div class="flex items-center gap-1.5 shrink-0">
+                                    ${cleanPhone ? `
+                                        <a href="tel:+91${cleanPhone}" class="w-8 h-8 rounded-xl bg-gray-100 active:bg-emerald-100 text-gray-700 hover:text-emerald-800 border border-gray-200 flex items-center justify-center text-xs transition-colors" title="Call Customer">
+                                            <i class="fa-solid fa-phone text-xs"></i>
+                                        </a>
+                                        <button onclick="openWhatsAppModal('${orderId}')" class="w-8 h-8 rounded-xl bg-emerald-50 active:bg-emerald-100 text-emerald-700 border border-emerald-200 flex items-center justify-center text-sm transition-colors cursor-pointer" title="WhatsApp Customer">
+                                            <i class="fa-brands fa-whatsapp text-emerald-600"></i>
+                                        </button>
+                                    ` : ''}
                                 </div>
                             </div>
-                        </td>
-                        <td class="py-3 px-4 max-w-[180px]">
-                            <div class="font-medium truncate" title="${itemsNames}">${itemsNames || 'Items'}</div>
-                            <div class="text-[10px] text-gray-500">${itemsCount} ${itemsCount === 1 ? 'unit' : 'units'}</div>
-                        </td>
-                        <td class="py-3 px-4 font-bold text-[#111827]">${total}</td>
-                        <td class="py-3 px-4">${paymentBadge}</td>
-                        <td class="py-3 px-4">
-                            ${shippingDisplay}
-                        </td>
-                        <td class="py-3 px-4">
-                            ${deliveredActionCell}
-                        </td>
-                        <td class="py-3 px-4 text-right">
-                            <div class="flex items-center justify-end gap-1.5 flex-wrap">
-                                <button onclick="openWhatsAppModal('${orderId}')" class="px-2 py-1 bg-emerald-50 hover:bg-emerald-100 border border-emerald-300 text-emerald-700 rounded text-[11px] font-semibold transition-colors flex items-center gap-1 cursor-pointer" title="Send WhatsApp Message / Confirmation to Customer">
-                                    <i class="fa-brands fa-whatsapp text-emerald-600 text-xs"></i> WhatsApp
-                                </button>
-                                ${!order.shipping?.shiprocketOrderId && status !== 'CANCELLED' ? `
-                                    <button onclick="moveOrderToShiprocket('${orderId}')" class="px-2 py-1 bg-indigo-50 hover:bg-indigo-100 border border-indigo-300 text-indigo-700 rounded text-[11px] font-semibold transition-colors flex items-center gap-1 cursor-pointer" title="Move this order to Shiprocket (Confirmed over phone)">
-                                        <i class="fa-solid fa-truck-fast text-indigo-600 text-xs"></i> Shiprocket
-                                    </button>
-                                ` : ''}
-                                ${order.shipping && order.shipping.shiprocketOrderId ? `
-                                    <a href="${WORKER_BASE}/api/shipments/${orderId}/label?redirect=1" target="_blank" class="px-2 py-1 bg-blue-50 hover:bg-blue-100 border border-blue-200 text-blue-700 rounded text-[11px] font-semibold transition-colors flex items-center gap-1 cursor-pointer" title="Download Shipping Label">
-                                        <i class="fa-solid fa-tag text-xs"></i> Label
-                                    </a>
-                                    <a href="${WORKER_BASE}/api/shipments/${orderId}/invoice?redirect=1" target="_blank" class="px-2 py-1 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-emerald-700 rounded text-[11px] font-semibold transition-colors flex items-center gap-1 cursor-pointer" title="Download Tax Invoice">
-                                        <i class="fa-solid fa-file-invoice text-xs"></i> Invoice
-                                    </a>
-                                ` : ''}
-                                ${status !== 'CANCELLED' ? `
-                                    <button onclick="openChangeProductModal('${orderId}')" class="px-2 py-1 bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 text-indigo-700 rounded text-[11px] font-semibold transition-colors flex items-center gap-1 cursor-pointer" title="Change customer product or language kit">
-                                        <i class="fa-solid fa-repeat text-indigo-600 text-xs"></i> Change
-                                    </button>
-                                ` : ''}
-                                <button onclick="openOrderDetail('${orderId}')" class="px-2 py-1 bg-white hover:bg-gray-100 border border-[#E5E7EB] text-[#111827] rounded text-[11px] font-medium transition-colors cursor-pointer" title="View full details">
-                                    View
-                                </button>
-                                ${status !== 'CANCELLED' ? `
-                                    <button onclick="promptCancelOrder('${orderId}')" class="px-2 py-1 bg-white hover:bg-amber-50 border border-amber-200 text-amber-700 rounded text-[11px] font-medium transition-colors cursor-pointer" title="Cancel this order">
-                                        Cancel
-                                    </button>
-                                ` : ''}
-                                <button onclick="promptPermanentDeleteOrder('${orderId}')" class="px-2 py-1 bg-white hover:bg-rose-50 border border-rose-200 text-rose-600 rounded text-[11px] font-medium transition-colors cursor-pointer" title="Permanently delete order from database">
-                                    <i class="fa-solid fa-trash-can text-[10px]"></i>
+
+                            <!-- Items & Financial Pill -->
+                            <div class="bg-gray-50/80 rounded-xl p-2.5 border border-gray-100 flex items-center justify-between">
+                                <div class="min-w-0 pr-2">
+                                    <div class="text-[11px] font-bold text-gray-800 truncate">${itemsNames || 'Magical Seeds Pack'}</div>
+                                    <div class="text-[10px] text-gray-500">${itemsCount} unit${itemsCount > 1 ? 's' : ''} • ${isCod ? 'Cash on Delivery' : 'Prepaid'}</div>
+                                </div>
+                                <div class="text-right shrink-0">
+                                    <div class="text-xs sm:text-sm font-black text-gray-900">${total}</div>
+                                    <div class="text-[9.5px] font-bold ${isOnlinePaid ? 'text-emerald-700' : (isCod ? 'text-amber-700' : 'text-gray-400')}">${isOnlinePaid ? '⚡ Paid' : (isCod ? '💵 COD' : 'Pending')}</div>
+                                </div>
+                            </div>
+
+                            <!-- Mobile Action Bar: 1-Click Delivery Toggle + Details -->
+                            <div class="flex items-center gap-2 pt-0.5">
+                                ${mobileDeliveredBtn}
+                                <button onclick="openOrderDetail('${orderId}')" class="px-3 py-2 bg-white hover:bg-gray-50 border border-gray-200 text-gray-700 rounded-xl text-xs font-bold transition-colors cursor-pointer flex items-center gap-1 shadow-2xs">
+                                    <span>Details</span>
+                                    <i class="fa-solid fa-chevron-right text-[9px] text-gray-400"></i>
                                 </button>
                             </div>
-                        </td>
-                    </tr>
-                `;
-            }).join('');
+                        </div>
+                    `;
+                }).join('');
+            }
         }
 
         // ==========================================
