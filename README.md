@@ -36,7 +36,7 @@ The store uses a serverless decoupled architecture:
 In your [Razorpay Dashboard](https://dashboard.razorpay.com/) under **Settings** → **Webhooks**:
 - **Webhook URL**:
   ```
-  https://<YOUR_WORKER_SUBDOMAIN>.workers.dev/api/webhooks/razorpay
+  https://flat-silence-26f4.ramzanarsalan36.workers.dev/api/webhooks/razorpay
   ```
 - **Secret**: Enter the custom webhook secret configured in your `worker.js` / Cloudflare environment variable.
 - **Active Events**:
@@ -49,7 +49,7 @@ In your [Razorpay Dashboard](https://dashboard.razorpay.com/) under **Settings**
 In your [Shiprocket Dashboard](https://app.shiprocket.in/) under **Settings** → **API** → **Webhooks**:
 - **Webhook URL**:
   ```
-  https://<YOUR_WORKER_SUBDOMAIN>.workers.dev/api/webhooks/shiprocket
+  https://flat-silence-26f4.ramzanarsalan36.workers.dev/api/webhooks/shiprocket
   ```
 - **Events**: Order Status Updates, Tracking Updates (In Transit, Out For Delivery, Delivered, Cancelled).
 

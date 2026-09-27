@@ -751,7 +751,7 @@
             firebase.initializeApp(firebaseConfig);
         }
         const auth = firebase.auth();
-        const WORKER_BASE = window.WORKER_API_URL || "https://tara.infisparks.workers.dev";
+        const WORKER_BASE = window.WORKER_API_URL || localStorage.getItem('WORKER_API_URL') || "https://flat-silence-26f4.ramzanarsalan36.workers.dev";
 
         // Evolution API Configuration for Admin WhatsApp Concierge
         const EVO_CONFIG = {
@@ -981,8 +981,6 @@
             if (search) queryParams.set('search', search);
             if (startDate) queryParams.set('startDate', startDate);
             if (endDate) queryParams.set('endDate', endDate);
-
-            const WORKER_BASE = window.WORKER_API_URL || localStorage.getItem('WORKER_API_URL') || '';
 
             try {
                 let fetchedOrders = null;
@@ -1338,10 +1336,10 @@
                                     </button>
                                 ` : ''}
                                 ${order.shipping && order.shipping.shiprocketOrderId ? `
-                                    <a href="/api/shipments/${orderId}/label?redirect=1" target="_blank" class="px-2 py-1 bg-blue-50 hover:bg-blue-100 border border-blue-200 text-blue-700 rounded text-[11px] font-semibold transition-colors flex items-center gap-1 cursor-pointer" title="Download Shipping Label">
+                                    <a href="${WORKER_BASE}/api/shipments/${orderId}/label?redirect=1" target="_blank" class="px-2 py-1 bg-blue-50 hover:bg-blue-100 border border-blue-200 text-blue-700 rounded text-[11px] font-semibold transition-colors flex items-center gap-1 cursor-pointer" title="Download Shipping Label">
                                         <i class="fa-solid fa-tag text-xs"></i> Label
                                     </a>
-                                    <a href="/api/shipments/${orderId}/invoice?redirect=1" target="_blank" class="px-2 py-1 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-emerald-700 rounded text-[11px] font-semibold transition-colors flex items-center gap-1 cursor-pointer" title="Download Tax Invoice">
+                                    <a href="${WORKER_BASE}/api/shipments/${orderId}/invoice?redirect=1" target="_blank" class="px-2 py-1 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-emerald-700 rounded text-[11px] font-semibold transition-colors flex items-center gap-1 cursor-pointer" title="Download Tax Invoice">
                                         <i class="fa-solid fa-file-invoice text-xs"></i> Invoice
                                     </a>
                                 ` : ''}
@@ -1805,7 +1803,7 @@
         async function loadWhatsAppTemplatesFromFirebase() {
             if (!currentAdminToken) return;
             try {
-                const res = await fetch('/api/admin/whatsapp/templates', {
+                const res = await fetch(`${WORKER_BASE}/api/admin/whatsapp/templates`, {
                     headers: { 'Authorization': `Bearer ${currentAdminToken}` }
                 });
                 if (res.ok) {
@@ -1895,7 +1893,7 @@
 
             try {
                 savedWhatsAppTemplates[currentWhatsAppTemplate] = text;
-                const response = await fetch('/api/admin/whatsapp/templates', {
+                const response = await fetch(`${WORKER_BASE}/api/admin/whatsapp/templates`, {
                     method: 'POST',
                     headers: {
                         'Content-Type': 'application/json',
@@ -1934,7 +1932,7 @@
 
             delete savedWhatsAppTemplates[currentWhatsAppTemplate];
             if (currentAdminToken) {
-                await fetch('/api/admin/whatsapp/templates', {
+                await fetch(`${WORKER_BASE}/api/admin/whatsapp/templates`, {
                     method: 'POST',
                     headers: {
                         'Content-Type': 'application/json',
@@ -2114,7 +2112,7 @@
                 }
 
                 // Fallback to backend route if direct API returned non-200
-                const response = await fetch(`/api/admin/orders/${encodeURIComponent(currentWhatsAppOrderId)}/whatsapp`, {
+                const response = await fetch(`${WORKER_BASE}/api/admin/orders/${encodeURIComponent(currentWhatsAppOrderId)}/whatsapp`, {
                     method: 'POST',
                     headers: {
                         'Content-Type': 'application/json',
@@ -2552,7 +2550,7 @@
             if (!confirm(`Retry Shiprocket shipment booking for ${orderId}?`)) return;
 
             try {
-                const response = await fetch(`/api/admin/orders/${orderId}/retry-shipping`, {
+                const response = await fetch(`${WORKER_BASE}/api/admin/orders/${orderId}/retry-shipping`, {
                     method: 'POST',
                     headers: {
                         'Content-Type': 'application/json',
