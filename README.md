@@ -4,30 +4,26 @@ A high-converting, mobile-first e-commerce application for **Magical Seeds (6-in
 
 ---
 
-## ⚡ Active Configuration & Credentials Overview
+## ⚡ Architecture & Overview
 
-All credentials for the store are centralized in [`worker.js`](file:///c:/Users/smart/OneDrive/Desktop/web%20project/magical.seeds/worker.js) in the top `CONFIG` object, with optional Cloudflare environment variable overrides:
+The store uses a serverless decoupled architecture:
+- **Storefront**: Mobile-first single-page web app ([index.html](file:///c:/Users/smart/OneDrive/Desktop/web%20project/magical.seeds/index.html)) with Cash on Delivery (COD) OTP verification & Online payments
+- **Admin Dashboard**: Operational dashboard ([admin.html](file:///c:/Users/smart/OneDrive/Desktop/web%20project/magical.seeds/admin.html)) for tracking, order management, and WhatsApp updates
+- **Serverless Backend**: Cloudflare Worker ([worker.js](file:///c:/Users/smart/OneDrive/Desktop/web%20project/magical.seeds/worker.js)) handling REST APIs, payment webhooks, database sync, and logistics automation
+- **Database**: Firebase Realtime Database (`magicalseeds-cd2e8`)
+- **Customer Helpline**: `+91 99609 97808`
 
-- **Store Branding**: Magical Seeds (`+91 99609 97808`)
-- **Active Payment Gateway**: `razorpay` (Easily switchable to `cashfree` anytime)
-- **Firebase Project ID**: `magicalseeds-cd2e8`
-- **Firebase Realtime Database**: `https://magicalseeds-cd2e8-default-rtdb.firebaseio.com`
-- **Admin Auth UID**: `1BOEBP2qI0OzGls8UVs7a95TtD43`
-- **Shiprocket Account**: `tara472@gmail.com`
-- **Razorpay Key ID**: `rzp_live_TftfltJkKZaBIx`
-- **Razorpay Webhook Secret**: `rzp_tara_webhook_secret_2026`
-- **Evolution API (WhatsApp Alerts)**: `https://evo.infispark.in` (Instance: `aabe`)
-- **Admin Master Passwords**: `1BOEBP2qI0OzGls8UVs7a95TtD43`, `admin123`, `empire2026`
+> 🔒 **Security Notice:** All private API secrets, gateway webhook signatures, and logistics credentials are kept securely in private `worker.js` / Cloudflare Worker Secrets and are excluded from public Git tracking.
 
 ---
 
 ## 🚀 Cloudflare Worker Deployment (Quick Edit)
 
 1. Go to [Cloudflare Dashboard](https://dash.cloudflare.com/) → **Workers & Pages**.
-2. Click **Create Application** → **Create Worker** (e.g., name it `magical-seeds` or `tara`).
+2. Click **Create Application** → **Create Worker** (e.g., name it `magical-seeds`).
 3. Click **Deploy**.
 4. In the worker page, click **Edit code** (Quick Edit).
-5. Delete any existing template code, copy the entire contents of [`worker.js`](file:///c:/Users/smart/OneDrive/Desktop/web%20project/magical.seeds/worker.js), and paste it into the editor.
+5. Copy the entire contents of [`worker.js`](file:///c:/Users/smart/OneDrive/Desktop/web%20project/magical.seeds/worker.js), paste it into the editor, and review the `CONFIG` object at the top.
 6. Click **Save and Deploy**.
 
 *(Optional)* You can also set any credential as an Environment Variable under **Settings** → **Variables and Secrets** in the Cloudflare Dashboard.
@@ -42,10 +38,7 @@ In your [Razorpay Dashboard](https://dashboard.razorpay.com/) under **Settings**
   ```
   https://<YOUR_WORKER_SUBDOMAIN>.workers.dev/api/webhooks/razorpay
   ```
-- **Secret**:
-  ```
-  rzp_tara_webhook_secret_2026
-  ```
+- **Secret**: Enter the custom webhook secret configured in your `worker.js` / Cloudflare environment variable.
 - **Active Events**:
   - `payment.captured`
   - `payment.authorized`
