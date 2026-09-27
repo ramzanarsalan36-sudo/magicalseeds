@@ -1015,18 +1015,19 @@
                     console.warn("Worker API not responding, falling back to direct Firebase RTDB:", apiErr);
                 }
 
-                // 2. Direct Firebase RTDB Fallback
+                // 2. Direct Firebase RTDB Fallback with Database Secret
                 if (!fetchedOrders) {
-                    const fbRes = await fetch(`https://magicalseeds-cd2e8-default-rtdb.firebaseio.com/orders.json`);
+                    const fbSecret = "QVrReCkRPqqGtbdNwsFHngPA6GxWDincANwZxQzJ";
+                    const fbRes = await fetch(`https://magicalseeds-cd2e8-default-rtdb.firebaseio.com/orders.json?auth=${fbSecret}`);
                     if (fbRes.ok) {
                         const rawMap = await fbRes.json() || {};
-                        fetchedOrders = Object.values(rawMap).map(o => {
+                        fetchedOrders = Object.values(rawMap).filter(o => o && typeof o === 'object' && (o.order_id || o.orderId)).map(o => {
                             const isCodOrder = String(o.pricing?.method || o.paymentMethod || o.payment?.method || o.payment?.provider || '').toUpperCase().includes('COD');
                             const tierLabel = o.product?.tier || o.product?.pack_size || o.product?.name || 'Pack';
                             const unitsCount = (o.items && o.items[0]?.quantity) ? o.items[0].quantity : 1;
                             return {
                                 orderId: o.order_id || o.orderId,
-                                createdAt: o.created_at || o.order_date,
+                                createdAt: o.created_at || o.order_date || new Date().toISOString(),
                                 customer: o.customer || o.shipping_address || {},
                                 product: o.product || {},
                                 items: o.items || [{ name: `Magical Seeds (${tierLabel})`, quantity: unitsCount, price: o.pricing?.total || o.product?.unit_price }],
@@ -1038,9 +1039,31 @@
                             };
                         }).sort((a, b) => new Date(b.createdAt || 0) - new Date(a.createdAt || 0));
 
+                        // Filter by Date Range (IST format YYYY-MM-DD)
+                        if (startDate || endDate) {
+                            fetchedOrders = fetchedOrders.filter(o => {
+                                if (!o.createdAt) return true;
+                                const d = new Date(o.createdAt);
+                                if (isNaN(d.getTime())) return true;
+                                // Convert to IST YYYY-MM-DD
+                                const istStr = d.toLocaleDateString('en-CA', { timeZone: 'Asia/Kolkata' }); // YYYY-MM-DD
+                                if (startDate && istStr < startDate) return false;
+                                if (endDate && istStr > endDate) return false;
+                                return true;
+                            });
+                        }
+
                         // Filter by status if selected
                         if (status !== 'all') {
                             fetchedOrders = fetchedOrders.filter(o => (o.status || '').toUpperCase() === status.toUpperCase());
+                        }
+
+                        // Filter by payment provider if selected
+                        if (provider !== 'all') {
+                            fetchedOrders = fetchedOrders.filter(o => {
+                                const prov = String(o.payment?.provider || o.paymentMethod || '').toLowerCase();
+                                return prov.includes(provider.toLowerCase());
+                            });
                         }
 
                         // Search by query
@@ -1216,8 +1239,7 @@
                 const dateStr = order.createdAt ? new Date(order.createdAt).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' }) : '-';
                 const customerName = (order.customer && order.customer.name) || 'Customer';
                 const customerPhone = (order.customer && order.customer.phone) || '-';
-                const customerCity = (order.customer && order.customer.city) || '';
-                const customerPincode = (order.customer && order.customer.pincode) || '';
+                const customerAddr = (order.customer && (order.customer.address || [order.customer.city, order.customer.pincode].filter(Boolean).join(' - '))) || '';
                 const itemsCount = (order.items || []).reduce((s, i) => s + (i.quantity || 1), 0);
                 const itemsNames = (order.items || []).map(i => `${i.name || i.variantName} (x${i.quantity || 1})`).join(', ');
                 const total = order.pricing ? `Rs. ${parseFloat(order.pricing.total).toFixed(2)}` : 'Rs. 0.00';

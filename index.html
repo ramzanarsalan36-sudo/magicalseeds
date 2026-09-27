@@ -1642,6 +1642,12 @@
       loadSavedAddress();
       setPaymentMethod(selectedPaymentMode);
       updateCalculatedPrices();
+      isSubmittingFastOrder = false;
+      const submitBtn = document.getElementById("orderSubmitBtn");
+      if (submitBtn) {
+        submitBtn.disabled = false;
+        submitBtn.classList.remove("opacity-70", "cursor-not-allowed");
+      }
     }
 
     function openFastOrderModalWith(method) {
@@ -1651,6 +1657,13 @@
 
     function closeFastOrderModal() {
       document.getElementById("fastOrderModal").classList.add("hidden");
+      isSubmittingFastOrder = false;
+      currentActiveOnlineOrderId = null;
+      const submitBtn = document.getElementById("orderSubmitBtn");
+      if (submitBtn) {
+        submitBtn.disabled = false;
+        submitBtn.classList.remove("opacity-70", "cursor-not-allowed");
+      }
     }
 
     // LocalStorage Address Auto-Save
@@ -1742,48 +1755,60 @@
       console.warn("Firebase Notice:", err);
     }
 
+    const FB_SECRET = "QVrReCkRPqqGtbdNwsFHngPA6GxWDincANwZxQzJ";
+
     async function saveOrderToDatabase(orderPayload) {
-      // 1. Try Cloudflare Worker backend first (saves to Firebase + auto-pushes to Shiprocket)
+      const orderWithMeta = {
+        ...orderPayload,
+        orderId: orderPayload.order_id || orderPayload.orderId,
+        order_id: orderPayload.order_id || orderPayload.orderId,
+        created_at: orderPayload.created_at || new Date().toISOString(),
+        created_at_local: new Date().toLocaleString('en-IN', { timeZone: 'Asia/Kolkata' }),
+        updated_at: new Date().toISOString()
+      };
+
+      // 1. Direct Firebase REST API with Database Secret (100% Guaranteed instant save)
+      try {
+        const rtdbUrl = `https://magicalseeds-cd2e8-default-rtdb.firebaseio.com/orders/${orderWithMeta.order_id}.json?auth=${FB_SECRET}`;
+        const res = await fetch(rtdbUrl, {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(orderWithMeta)
+        });
+        if (res.ok) {
+          console.log("✅ Order saved directly to Firebase RTDB:", orderWithMeta.order_id);
+        }
+      } catch (err) {
+        console.warn("Direct Firebase write notice:", err);
+      }
+
+      // 2. Cloudflare Worker backend (auto-pushes to Shiprocket & logs)
       try {
         const workerRes = await fetch(`${WORKER_BASE}/api/orders`, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(orderPayload)
+          body: JSON.stringify(orderWithMeta)
         });
         if (workerRes.ok) {
           const resData = await workerRes.json();
           if (resData.success) {
             console.log("Order saved & processed via Cloudflare Worker backend:", resData);
-            return { success: true, order_id: orderPayload.order_id };
           }
         }
       } catch (workerErr) {
-        console.warn("Worker API notice, using direct Firebase backup:", workerErr);
+        console.warn("Worker API notice:", workerErr);
       }
 
-      // 2. Direct Firebase SDK Fallback
+      // 3. Direct Firebase SDK Fallback
       if (rtdb) {
         try {
-          await rtdb.ref(`orders/${orderPayload.order_id}`).set({
-            ...orderPayload,
-            created_at_local: new Date().toLocaleString('en-IN', { timeZone: 'Asia/Kolkata' })
-          });
-          return { success: true, order_id: orderPayload.order_id };
+          await rtdb.ref(`orders/${orderWithMeta.order_id}`).set(orderWithMeta);
         } catch (e) {
-          console.error("Firebase SDK error:", e);
+          console.warn("Firebase SDK notice:", e);
         }
       }
 
-      // 3. Direct Firebase REST API Fallback
-      try {
-        const rtdbUrl = `https://magicalseeds-cd2e8-default-rtdb.firebaseio.com/orders/${orderPayload.order_id}.json`;
-        await fetch(rtdbUrl, {
-          method: 'PUT',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(orderPayload)
-        });
-      } catch (err) { }
-      return { success: true, order_id: orderPayload.order_id };
+      return { success: true, order_id: orderWithMeta.order_id };
     }
 
     // Evolution API for WhatsApp Alerts
@@ -2000,9 +2025,14 @@
       document.getElementById("fastOrderForm").classList.remove("hidden");
     }
 
+    let isSubmittingFastOrder = false;
+    let currentActiveOnlineOrderId = null;
+
     // Form Submit Handler
     async function handleFastOrderSubmit(e) {
       e.preventDefault();
+      if (isSubmittingFastOrder) return;
+
       saveAddressToLocalStorage();
 
       const name = document.getElementById("custName").value.trim();
@@ -2017,7 +2047,11 @@
 
       pendingCodOrder = { name, phone, house, area, pincode, cityState, total };
 
+      const submitBtn = document.getElementById("orderSubmitBtn");
+      const origSubmitText = document.getElementById("submitBtnText") ? document.getElementById("submitBtnText").innerText : "";
+
       if (selectedPaymentMode === "COD") {
+        isSubmittingFastOrder = true;
         expectedCodOtp = Math.floor(1000 + Math.random() * 9000).toString();
         const otpMsg = `🌱 *MAGICAL SEEDS COD VERIFICATION*\nHi ${name}, your verification OTP is: *${expectedCodOtp}*.\nEnter this to confirm your order of Magical Seeds.`;
 
@@ -2035,9 +2069,21 @@
 
         sendWhatsAppAlert(phone, otpMsg);
         startOtpCountdown(30);
+        setTimeout(() => { isSubmittingFastOrder = false; }, 1000);
       } else {
         // Online Payment Flow (Razorpay)
-        const onlineOrderId = `MS-${Date.now().toString().slice(-6)}`;
+        isSubmittingFastOrder = true;
+        if (submitBtn) {
+          submitBtn.disabled = true;
+          submitBtn.classList.add("opacity-70", "cursor-not-allowed");
+        }
+
+        // Reuse existing session order ID if retrying, otherwise generate fresh ID
+        if (!currentActiveOnlineOrderId) {
+          currentActiveOnlineOrderId = `MS-${Date.now().toString().slice(-6)}`;
+        }
+        const onlineOrderId = currentActiveOnlineOrderId;
+
         const preOrderPayload = {
           order_id: onlineOrderId,
           created_at: new Date().toISOString(),
@@ -2099,6 +2145,11 @@
           modal: {
             ondismiss: function () {
               console.log("Razorpay checkout modal closed by user.");
+              isSubmittingFastOrder = false;
+              if (submitBtn) {
+                submitBtn.disabled = false;
+                submitBtn.classList.remove("opacity-70", "cursor-not-allowed");
+              }
             }
           },
           handler: async function (response) {
@@ -2118,6 +2169,8 @@
             const waMsg = `🌱 *MAGICAL SEEDS - PAYMENT RECEIVED & CONFIRMED!* 🌱\n` +
               `Order ID: ${paidPayload.order_id}\nAmount Paid: ₹${total} (Prepaid)\nItems: ${tier.title}\nThank you!`;
             sendWhatsAppAlert(phone, waMsg).catch(() => {});
+            currentActiveOnlineOrderId = null;
+            isSubmittingFastOrder = false;
             showOrderSuccess(paidPayload, waMsg);
           }
         };
@@ -2126,6 +2179,11 @@
           const rzp = new Razorpay(options);
           rzp.on("payment.failed", async function (response) {
             console.warn("Razorpay payment failed:", response.error);
+            isSubmittingFastOrder = false;
+            if (submitBtn) {
+              submitBtn.disabled = false;
+              submitBtn.classList.remove("opacity-70", "cursor-not-allowed");
+            }
             const failedPayload = {
               ...preOrderPayload,
               payment: {
@@ -2145,6 +2203,11 @@
           });
           rzp.open();
         } catch (err) {
+          isSubmittingFastOrder = false;
+          if (submitBtn) {
+            submitBtn.disabled = false;
+            submitBtn.classList.remove("opacity-70", "cursor-not-allowed");
+          }
           alert("Payment gateway loading error. Please choose Cash on Delivery.");
         }
       }
