@@ -16,12 +16,12 @@
   <meta property="og:title" content="Magical Seeds — Real Seeds, Real Nutrition" />
   <meta property="og:description"
     content="Nature's goodness in every bite. 6 power-packed superfood seeds rich in Omega-3, Fibre & Protein. Flat 50% OFF + Free Delivery across India." />
-  <meta property="og:image" content="./image/product_hero_pack.png" />
+  <meta property="og:image" content="./image/gallery_1_hero_pack.jpg" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="Magical Seeds — Real Seeds, Real Nutrition" />
   <meta name="twitter:description"
     content="Nature's goodness in every bite. Order today with Free Express Delivery & Cash on Delivery across India." />
-  <meta name="twitter:image" content="./image/product_hero_pack.png" />
+  <meta name="twitter:image" content="./image/gallery_1_hero_pack.jpg" />
 
   <!-- Fonts & Icons -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -194,6 +194,25 @@
       animation-play-state: paused;
     }
 
+    /* Moving Glowing Border for Video Cards */
+    @property --glow-angle {
+      syntax: '<angle>';
+      initial-value: 0deg;
+      inherits: false;
+    }
+
+    @keyframes rotateGlowBorder {
+      0% { --glow-angle: 0deg; }
+      100% { --glow-angle: 360deg; }
+    }
+
+    .glow-video-frame {
+      padding: 3px;
+      background: conic-gradient(from var(--glow-angle, 0deg), #10b981, #fbbf24, #059669, #34d399, #fbbf24, #10b981);
+      animation: rotateGlowBorder 3.5s linear infinite;
+      box-shadow: 0 0 18px rgba(16, 185, 129, 0.35), 0 4px 14px rgba(0, 0, 0, 0.14);
+    }
+
     /* Hide scrollbar */
     .no-scrollbar::-webkit-scrollbar {
       display: none;
@@ -273,66 +292,146 @@
     <!-- Section 1: Hero Section (Open, Clean, Not Boxed in a Card) -->
     <section class="space-y-3">
 
-      <!-- Hero Product Image Display & Touch Carousel (FIRST ON PAGE - NO AUTO-SCROLL) -->
+      <!-- Hero Product Image Display & Native Touch Snap Carousel -->
       <div class="relative w-full rounded-2xl overflow-hidden bg-white shadow-xs group select-none">
-        <div id="productSlider" class="flex transition-transform duration-300 ease-out"
-          style="transform: translateX(-100%);">
-          <!-- Slide 7 CLONE (Prepended for Seamless Infinite Backward Loop) -->
-          <div class="w-full flex-shrink-0 relative aspect-square bg-white flex items-center justify-center p-2">
-            <img src="./image/2.png" alt="Magical Seeds Standup Pouch with Seed Bowl & Nutrition Highlights"
-              class="w-full h-full object-contain rounded-xl pointer-events-none" loading="lazy" />
-          </div>
+        <div id="productSlider"
+          class="flex overflow-x-auto snap-x snap-mandatory no-scrollbar cursor-grab active:cursor-grabbing"
+          style="touch-action: pan-x pan-y; overscroll-behavior-x: contain; -webkit-overflow-scrolling: touch;">
 
-          <!-- Slide 1: Hero Pack - Studio Pack Shot (Clean, Pure Product Photo - No Overlays) -->
+          <!-- Slide 1: Hero Pack - 1:1 Studio Pack Shot with Label -->
           <div
-            class="w-full flex-shrink-0 relative aspect-square bg-gradient-to-b from-emerald-50/30 via-white to-emerald-50/20 flex items-center justify-center p-2.5">
-            <img src="./image/product_hero_pack.png" alt="Magical Seeds 6-in-1 Superfood Pouch Pack"
-              class="w-full h-full object-contain filter drop-shadow-lg pointer-events-none" loading="eager" />
+            class="w-full flex-shrink-0 snap-center relative aspect-square bg-gradient-to-b from-emerald-50/30 via-white to-emerald-50/20 flex items-center justify-center p-2">
+            <img src="./image/gallery_1_hero_pack.jpg" alt="Magical Seeds 6-in-1 Superfood Pouch Pack"
+              class="w-full h-full object-cover rounded-xl filter drop-shadow-md pointer-events-none" loading="eager" />
           </div>
 
-          <!-- Slide 2: Nutritious Morning Oatmeal Bowl with Seeds on Top -->
-          <div class="w-full flex-shrink-0 relative aspect-square bg-white flex items-center justify-center p-2">
-            <img src="./image/bowl_oats_seeds.jpg"
-              alt="Nutritious Morning Oats Topped with Crunchy Mixed Seeds and Fresh Fruits"
+          <!-- Slide 2: Long YouTube Video (16:9 Ratio, Custom Seekbar + Loader, No YT Controls) -->
+          <div class="w-full flex-shrink-0 snap-center relative aspect-square bg-white flex items-center justify-center p-2">
+            <div class="glow-video-frame w-full rounded-2xl">
+              <div class="relative aspect-video w-full rounded-[13px] overflow-hidden bg-black select-none">
+                <div class="absolute inset-x-0 -top-[70px] h-[calc(100%+140px)] pointer-events-none">
+                  <div id="ytGalleryVid0" class="w-full h-full"></div>
+                </div>
+                <img id="ytGalleryThumb0" src="https://i.ytimg.com/vi/NuaILYJq2jw/hqdefault.jpg" alt="Magical Seeds Product Video"
+                  class="absolute inset-0 z-[5] w-full h-full object-cover transition-opacity duration-150 pointer-events-none" />
+                <button type="button" onclick="toggleCustomVideo('gallery', 0)" aria-label="Play or Pause Video"
+                  class="absolute inset-0 z-10 w-full h-full flex items-center justify-center bg-black/5 cursor-pointer">
+                  <span id="ytGalleryBtn0"
+                    class="w-16 h-16 rounded-full bg-gradient-to-br from-emerald-500 via-emerald-600 to-teal-700 text-white border-2 border-white/80 ring-4 ring-emerald-400/40 shadow-[0_0_24px_rgba(16,185,129,0.85)] flex items-center justify-center text-xl transition-all">
+                    <i class="fa-solid fa-play ml-0.5"></i>
+                  </span>
+                </button>
+                <div class="absolute bottom-2 inset-x-2.5 z-20 flex items-center gap-2 bg-black/50 backdrop-blur-xs px-2.5 py-1 rounded-full">
+                  <input id="ytGallerySeek0" type="range" min="0" max="100" value="0" step="0.5"
+                    oninput="seekCustomVideo('gallery', 0, this.value)" onclick="event.stopPropagation()"
+                    class="w-full h-1.5 accent-emerald-400 cursor-pointer rounded-full" />
+                  <span id="ytGalleryTime0" class="text-[10px] font-bold text-white/90 tabular-nums shrink-0">0:00</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Slide 3: Short 1 (1:1 Custom Thumbnail + Custom Seekbar + Loader) -->
+          <div class="w-full flex-shrink-0 snap-center relative aspect-square bg-white flex items-center justify-center p-1.5">
+            <div class="glow-video-frame w-full h-full rounded-2xl">
+              <div class="relative w-full h-full rounded-[13px] overflow-hidden bg-black select-none">
+                <div class="absolute inset-x-0 -top-[78px] h-[calc(100%+156px)] pointer-events-none">
+                  <div id="ytGalleryVid1" class="w-full h-full"></div>
+                </div>
+                <img id="ytGalleryThumb1" src="./image/thumb_short_1_1x1.jpg" alt="6 Power Seeds in 1 Pack"
+                  class="absolute inset-0 z-[5] w-full h-full object-cover transition-opacity duration-150 pointer-events-none" />
+                <button type="button" onclick="toggleCustomVideo('gallery', 1)" aria-label="Play or Pause Short 1"
+                  class="absolute inset-0 z-10 w-full h-full flex items-center justify-center bg-black/5 cursor-pointer">
+                  <span id="ytGalleryBtn1"
+                    class="w-16 h-16 rounded-full bg-gradient-to-br from-emerald-500 via-emerald-600 to-teal-700 text-white border-2 border-white/80 ring-4 ring-emerald-400/40 shadow-[0_0_24px_rgba(16,185,129,0.85)] flex items-center justify-center text-xl transition-all">
+                    <i class="fa-solid fa-play ml-0.5"></i>
+                  </span>
+                </button>
+                <div class="absolute bottom-7 inset-x-3 z-20 flex items-center gap-2 bg-black/50 backdrop-blur-xs px-2.5 py-1 rounded-full">
+                  <input id="ytGallerySeek1" type="range" min="0" max="100" value="0" step="0.5"
+                    oninput="seekCustomVideo('gallery', 1, this.value)" onclick="event.stopPropagation()"
+                    class="w-full h-1.5 accent-emerald-400 cursor-pointer rounded-full" />
+                  <span id="ytGalleryTime1" class="text-[10px] font-bold text-white/90 tabular-nums shrink-0">0:00</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Slide 4: Short 2 (1:1 Custom Thumbnail + Custom Seekbar + Loader) -->
+          <div class="w-full flex-shrink-0 snap-center relative aspect-square bg-white flex items-center justify-center p-1.5">
+            <div class="glow-video-frame w-full h-full rounded-2xl">
+              <div class="relative w-full h-full rounded-[13px] overflow-hidden bg-black select-none">
+                <div class="absolute inset-x-0 -top-[78px] h-[calc(100%+156px)] pointer-events-none">
+                  <div id="ytGalleryVid2" class="w-full h-full"></div>
+                </div>
+                <img id="ytGalleryThumb2" src="./image/thumb_short_2_1x1.jpg" alt="Rozana Kaise Khayein"
+                  class="absolute inset-0 z-[5] w-full h-full object-cover transition-opacity duration-150 pointer-events-none" />
+                <button type="button" onclick="toggleCustomVideo('gallery', 2)" aria-label="Play or Pause Short 2"
+                  class="absolute inset-0 z-10 w-full h-full flex items-center justify-center bg-black/5 cursor-pointer">
+                  <span id="ytGalleryBtn2"
+                    class="w-16 h-16 rounded-full bg-gradient-to-br from-emerald-500 via-emerald-600 to-teal-700 text-white border-2 border-white/80 ring-4 ring-emerald-400/40 shadow-[0_0_24px_rgba(16,185,129,0.85)] flex items-center justify-center text-xl transition-all">
+                    <i class="fa-solid fa-play ml-0.5"></i>
+                  </span>
+                </button>
+                <div class="absolute bottom-7 inset-x-3 z-20 flex items-center gap-2 bg-black/50 backdrop-blur-xs px-2.5 py-1 rounded-full">
+                  <input id="ytGallerySeek2" type="range" min="0" max="100" value="0" step="0.5"
+                    oninput="seekCustomVideo('gallery', 2, this.value)" onclick="event.stopPropagation()"
+                    class="w-full h-1.5 accent-emerald-400 cursor-pointer rounded-full" />
+                  <span id="ytGalleryTime2" class="text-[10px] font-bold text-white/90 tabular-nums shrink-0">0:00</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Slide 5: Short 3 (1:1 Custom Thumbnail + Custom Seekbar + Loader) -->
+          <div class="w-full flex-shrink-0 snap-center relative aspect-square bg-white flex items-center justify-center p-1.5">
+            <div class="glow-video-frame w-full h-full rounded-2xl">
+              <div class="relative w-full h-full rounded-[13px] overflow-hidden bg-black select-none">
+                <div class="absolute inset-x-0 -top-[78px] h-[calc(100%+156px)] pointer-events-none">
+                  <div id="ytGalleryVid3" class="w-full h-full"></div>
+                </div>
+                <img id="ytGalleryThumb3" src="./image/thumb_short_3_1x1.jpg" alt="Why Magical Seeds"
+                  class="absolute inset-0 z-[5] w-full h-full object-cover transition-opacity duration-150 pointer-events-none" />
+                <button type="button" onclick="toggleCustomVideo('gallery', 3)" aria-label="Play or Pause Short 3"
+                  class="absolute inset-0 z-10 w-full h-full flex items-center justify-center bg-black/5 cursor-pointer">
+                  <span id="ytGalleryBtn3"
+                    class="w-16 h-16 rounded-full bg-gradient-to-br from-emerald-500 via-emerald-600 to-teal-700 text-white border-2 border-white/80 ring-4 ring-emerald-400/40 shadow-[0_0_24px_rgba(16,185,129,0.85)] flex items-center justify-center text-xl transition-all">
+                    <i class="fa-solid fa-play ml-0.5"></i>
+                  </span>
+                </button>
+                <div class="absolute bottom-7 inset-x-3 z-20 flex items-center gap-2 bg-black/50 backdrop-blur-xs px-2.5 py-1 rounded-full">
+                  <input id="ytGallerySeek3" type="range" min="0" max="100" value="0" step="0.5"
+                    oninput="seekCustomVideo('gallery', 3, this.value)" onclick="event.stopPropagation()"
+                    class="w-full h-1.5 accent-emerald-400 cursor-pointer rounded-full" />
+                  <span id="ytGalleryTime3" class="text-[10px] font-bold text-white/90 tabular-nums shrink-0">0:00</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Slide 3: What's Inside This Big Pack (6 Seeds Infographic) -->
+          <div class="w-full flex-shrink-0 snap-center relative aspect-square bg-white flex items-center justify-center p-2">
+            <img src="./image/gallery_2_whats_inside.jpg"
+              alt="What's Inside This Big Pack — 6 Superfood Seeds"
               class="w-full h-full object-cover rounded-xl pointer-events-none" loading="lazy" />
           </div>
 
-          <!-- Slide 3: Vibrant Superfood Acai Berry Smoothie Bowl with Seeds -->
-          <div class="w-full flex-shrink-0 relative aspect-square bg-white flex items-center justify-center p-2">
-            <img src="./image/bowl_acai_smoothie.jpg" alt="Superfood Acai Berry Smoothie Bowl Topped with Mixed Seeds"
+          <!-- Slide 3: How to Use in Hinglish & Urdu (1:1 Infographic) -->
+          <div class="w-full flex-shrink-0 snap-center relative aspect-square bg-[#ebf7f0] flex items-center justify-center p-2">
+            <img src="./image/gallery_3_how_to_use.jpg" alt="Kaise Use Karein — How to Use Magical Seeds in Hinglish & Urdu"
               class="w-full h-full object-cover rounded-xl pointer-events-none" loading="lazy" />
           </div>
 
-          <!-- Slide 4: Tropical Mango Passion Fruit Smoothie Bowl with Seeds -->
-          <div class="w-full flex-shrink-0 relative aspect-square bg-white flex items-center justify-center p-2">
-            <img src="./image/bowl_tropical_smoothie.jpg" alt="Tropical Mango Smoothie Bowl with Chia and Roasted Seeds"
+          <!-- Slide 4: Lifestyle Breakfast Bowl with Magical Seeds -->
+          <div class="w-full flex-shrink-0 snap-center relative aspect-square bg-white flex items-center justify-center p-2">
+            <img src="./image/gallery_4_lifestyle_bowl.jpg" alt="Healthy Breakfast Bowl Topped with Magical Seeds"
               class="w-full h-full object-cover rounded-xl pointer-events-none" loading="lazy" />
           </div>
 
-          <!-- Slide 5: How to Enjoy (1:1 High Definition Infographic Photo) -->
-          <div
-            class="w-full flex-shrink-0 relative aspect-square bg-[#ebf7f0] flex items-center justify-center p-1.5 sm:p-2 select-none">
-            <img src="./image/how_to_enjoy_guide.jpg" alt="How to Enjoy Magical Seeds — Smoothies, Yogurt, Salads, Oats"
-              class="w-full h-full object-contain rounded-2xl pointer-events-none shadow-xs" loading="lazy" />
-          </div>
-
-          <!-- Slide 6: Concentric Variety of 6 Seeds (Clean Photo - No Overlays) -->
-          <div class="w-full flex-shrink-0 relative aspect-square bg-white flex items-center justify-center p-2">
-            <img src="./image/concentric_seeds_circle.jpg" alt="Concentric Variety of 6 Seeds"
+          <!-- Slide 5: Daily Benefits Infographic -->
+          <div class="w-full flex-shrink-0 snap-center relative aspect-square bg-white flex items-center justify-center p-2">
+            <img src="./image/gallery_5_benefits.jpg" alt="Magical Seeds Health Benefits"
               class="w-full h-full object-cover rounded-xl pointer-events-none" loading="lazy" />
-          </div>
-
-          <!-- Slide 7: Product Pack & Bowls (Clean Photo - No Overlays - Always Last) -->
-          <div class="w-full flex-shrink-0 relative aspect-square bg-white flex items-center justify-center p-2">
-            <img src="./image/2.png" alt="Magical Seeds Standup Pouch with Seed Bowl & Nutrition Highlights"
-              class="w-full h-full object-contain rounded-xl pointer-events-none" loading="lazy" />
-          </div>
-
-          <!-- Slide 1 CLONE (Appended for Seamless Infinite Forward Loop - Clean Photo) -->
-          <div
-            class="w-full flex-shrink-0 relative aspect-square bg-gradient-to-b from-emerald-50/30 via-white to-emerald-50/20 flex items-center justify-center p-2.5">
-            <img src="./image/product_hero_pack.png" alt="Magical Seeds 6-in-1 Superfood Pouch Pack"
-              class="w-full h-full object-contain filter drop-shadow-lg pointer-events-none" loading="lazy" />
           </div>
         </div>
 
@@ -348,7 +447,7 @@
           <i class="fa-solid fa-chevron-right"></i>
         </button>
 
-        <!-- Slide Indicators Dots (7 Real Slides) -->
+        <!-- Slide Indicators Dots (9 Real Slides) -->
         <div class="absolute bottom-2 left-0 right-0 flex justify-center gap-1.5 z-10" id="sliderDotsContainer">
           <span onclick="goToRealSlide(0)"
             class="w-4 h-1.5 rounded-full bg-[#0c5836] transition-all duration-300 cursor-pointer"></span>
@@ -363,6 +462,10 @@
           <span onclick="goToRealSlide(5)"
             class="w-1.5 h-1.5 rounded-full bg-gray-300 transition-all duration-300 cursor-pointer"></span>
           <span onclick="goToRealSlide(6)"
+            class="w-1.5 h-1.5 rounded-full bg-gray-300 transition-all duration-300 cursor-pointer"></span>
+          <span onclick="goToRealSlide(7)"
+            class="w-1.5 h-1.5 rounded-full bg-gray-300 transition-all duration-300 cursor-pointer"></span>
+          <span onclick="goToRealSlide(8)"
             class="w-1.5 h-1.5 rounded-full bg-gray-300 transition-all duration-300 cursor-pointer"></span>
         </div>
       </div>
@@ -389,62 +492,39 @@
 
             <!-- Block 1: 6 Seeds -->
             <div class="flex items-center gap-5 sm:gap-6 shrink-0">
-              <!-- 1. Pumpkin Seeds -->
               <div class="flex flex-col items-center shrink-0 text-center select-none group w-20 sm:w-24">
-                <div
-                  class="w-18 h-18 sm:w-20 sm:h-20 rounded-full overflow-hidden shadow-xs border-2 border-emerald-100 group-hover:border-emerald-500 group-hover:scale-105 transition-all bg-emerald-50/50">
-                  <img src="./image/seed_pumpkin.jpg" alt="Pumpkin Seeds"
-                    class="w-full h-full object-cover pointer-events-none" loading="lazy" />
+                <div class="w-18 h-18 sm:w-20 sm:h-20 rounded-full overflow-hidden shadow-xs border-2 border-emerald-100 group-hover:border-emerald-500 group-hover:scale-105 transition-all bg-emerald-50/50">
+                  <img src="./image/seed_pumpkin.jpg" alt="Pumpkin Seeds" class="w-full h-full object-cover pointer-events-none" loading="lazy" />
                 </div>
                 <span class="text-xs sm:text-sm font-black text-gray-900 mt-1.5 leading-tight">Pumpkin</span>
               </div>
-
-              <!-- 2. Chia Seeds -->
               <div class="flex flex-col items-center shrink-0 text-center select-none group w-20 sm:w-24">
-                <div
-                  class="w-18 h-18 sm:w-20 sm:h-20 rounded-full overflow-hidden shadow-xs border-2 border-emerald-100 group-hover:border-emerald-500 group-hover:scale-105 transition-all bg-emerald-50/50">
-                  <img src="./image/seed_chia.jpg" alt="Chia Seeds"
-                    class="w-full h-full object-cover pointer-events-none" loading="lazy" />
+                <div class="w-18 h-18 sm:w-20 sm:h-20 rounded-full overflow-hidden shadow-xs border-2 border-emerald-100 group-hover:border-emerald-500 group-hover:scale-105 transition-all bg-emerald-50/50">
+                  <img src="./image/seed_chia.jpg" alt="Chia Seeds" class="w-full h-full object-cover pointer-events-none" loading="lazy" />
                 </div>
                 <span class="text-xs sm:text-sm font-black text-gray-900 mt-1.5 leading-tight">Chia</span>
               </div>
-
-              <!-- 3. Sunflower Seeds -->
               <div class="flex flex-col items-center shrink-0 text-center select-none group w-20 sm:w-24">
-                <div
-                  class="w-18 h-18 sm:w-20 sm:h-20 rounded-full overflow-hidden shadow-xs border-2 border-emerald-100 group-hover:border-emerald-500 group-hover:scale-105 transition-all bg-emerald-50/50">
-                  <img src="./image/seed_sunflower.jpg" alt="Sunflower Seeds"
-                    class="w-full h-full object-cover pointer-events-none" loading="lazy" />
+                <div class="w-18 h-18 sm:w-20 sm:h-20 rounded-full overflow-hidden shadow-xs border-2 border-emerald-100 group-hover:border-emerald-500 group-hover:scale-105 transition-all bg-emerald-50/50">
+                  <img src="./image/seed_sunflower.jpg" alt="Sunflower Seeds" class="w-full h-full object-cover pointer-events-none" loading="lazy" />
                 </div>
                 <span class="text-xs sm:text-sm font-black text-gray-900 mt-1.5 leading-tight">Sunflower</span>
               </div>
-
-              <!-- 4. Flax Seeds -->
               <div class="flex flex-col items-center shrink-0 text-center select-none group w-20 sm:w-24">
-                <div
-                  class="w-18 h-18 sm:w-20 sm:h-20 rounded-full overflow-hidden shadow-xs border-2 border-emerald-100 group-hover:border-emerald-500 group-hover:scale-105 transition-all bg-emerald-50/50">
-                  <img src="./image/seed_flax.jpg" alt="Flax Seeds"
-                    class="w-full h-full object-cover pointer-events-none" loading="lazy" />
+                <div class="w-18 h-18 sm:w-20 sm:h-20 rounded-full overflow-hidden shadow-xs border-2 border-emerald-100 group-hover:border-emerald-500 group-hover:scale-105 transition-all bg-emerald-50/50">
+                  <img src="./image/seed_flax.jpg" alt="Flax Seeds" class="w-full h-full object-cover pointer-events-none" loading="lazy" />
                 </div>
                 <span class="text-xs sm:text-sm font-black text-gray-900 mt-1.5 leading-tight">Flax</span>
               </div>
-
-              <!-- 5. Black Sesame Seeds -->
               <div class="flex flex-col items-center shrink-0 text-center select-none group w-20 sm:w-24">
-                <div
-                  class="w-18 h-18 sm:w-20 sm:h-20 rounded-full overflow-hidden shadow-xs border-2 border-emerald-100 group-hover:border-emerald-500 group-hover:scale-105 transition-all bg-emerald-50/50">
-                  <img src="./image/seed_sesame.jpg" alt="Black Sesame Seeds"
-                    class="w-full h-full object-cover pointer-events-none" loading="lazy" />
+                <div class="w-18 h-18 sm:w-20 sm:h-20 rounded-full overflow-hidden shadow-xs border-2 border-emerald-100 group-hover:border-emerald-500 group-hover:scale-105 transition-all bg-emerald-50/50">
+                  <img src="./image/seed_sesame.jpg" alt="Black Sesame Seeds" class="w-full h-full object-cover pointer-events-none" loading="lazy" />
                 </div>
-                <span class="text-xs sm:text-sm font-black text-gray-900 mt-1.5 leading-tight">Black</span>
+                <span class="text-xs sm:text-sm font-black text-gray-900 mt-1.5 leading-tight">Black Sesame</span>
               </div>
-
-              <!-- 6. Char Magaz Seeds -->
               <div class="flex flex-col items-center shrink-0 text-center select-none group w-20 sm:w-24">
-                <div
-                  class="w-18 h-18 sm:w-20 sm:h-20 rounded-full overflow-hidden shadow-xs border-2 border-emerald-100 group-hover:border-emerald-500 group-hover:scale-105 transition-all bg-emerald-50/50">
-                  <img src="./image/seed_melon.jpg" alt="Char Magaz Melon Seeds"
-                    class="w-full h-full object-cover pointer-events-none" loading="lazy" />
+                <div class="w-18 h-18 sm:w-20 sm:h-20 rounded-full overflow-hidden shadow-xs border-2 border-emerald-100 group-hover:border-emerald-500 group-hover:scale-105 transition-all bg-emerald-50/50">
+                  <img src="./image/seed_melon.jpg" alt="Char Magaz Melon Seeds" class="w-full h-full object-cover pointer-events-none" loading="lazy" />
                 </div>
                 <span class="text-xs sm:text-sm font-black text-gray-900 mt-1.5 leading-tight">Char Magaz</span>
               </div>
@@ -452,62 +532,39 @@
 
             <!-- Block 2: Duplicate 6 Seeds for Infinite Continuous Scroll -->
             <div class="flex items-center gap-5 sm:gap-6 shrink-0">
-              <!-- 1. Pumpkin Seeds -->
               <div class="flex flex-col items-center shrink-0 text-center select-none group w-20 sm:w-24">
-                <div
-                  class="w-18 h-18 sm:w-20 sm:h-20 rounded-full overflow-hidden shadow-xs border-2 border-emerald-100 group-hover:border-emerald-500 group-hover:scale-105 transition-all bg-emerald-50/50">
-                  <img src="./image/seed_pumpkin.jpg" alt="Pumpkin Seeds"
-                    class="w-full h-full object-cover pointer-events-none" loading="lazy" />
+                <div class="w-18 h-18 sm:w-20 sm:h-20 rounded-full overflow-hidden shadow-xs border-2 border-emerald-100 group-hover:border-emerald-500 group-hover:scale-105 transition-all bg-emerald-50/50">
+                  <img src="./image/seed_pumpkin.jpg" alt="Pumpkin Seeds" class="w-full h-full object-cover pointer-events-none" loading="lazy" />
                 </div>
                 <span class="text-xs sm:text-sm font-black text-gray-900 mt-1.5 leading-tight">Pumpkin</span>
               </div>
-
-              <!-- 2. Chia Seeds -->
               <div class="flex flex-col items-center shrink-0 text-center select-none group w-20 sm:w-24">
-                <div
-                  class="w-18 h-18 sm:w-20 sm:h-20 rounded-full overflow-hidden shadow-xs border-2 border-emerald-100 group-hover:border-emerald-500 group-hover:scale-105 transition-all bg-emerald-50/50">
-                  <img src="./image/seed_chia.jpg" alt="Chia Seeds"
-                    class="w-full h-full object-cover pointer-events-none" loading="lazy" />
+                <div class="w-18 h-18 sm:w-20 sm:h-20 rounded-full overflow-hidden shadow-xs border-2 border-emerald-100 group-hover:border-emerald-500 group-hover:scale-105 transition-all bg-emerald-50/50">
+                  <img src="./image/seed_chia.jpg" alt="Chia Seeds" class="w-full h-full object-cover pointer-events-none" loading="lazy" />
                 </div>
                 <span class="text-xs sm:text-sm font-black text-gray-900 mt-1.5 leading-tight">Chia</span>
               </div>
-
-              <!-- 3. Sunflower Seeds -->
               <div class="flex flex-col items-center shrink-0 text-center select-none group w-20 sm:w-24">
-                <div
-                  class="w-18 h-18 sm:w-20 sm:h-20 rounded-full overflow-hidden shadow-xs border-2 border-emerald-100 group-hover:border-emerald-500 group-hover:scale-105 transition-all bg-emerald-50/50">
-                  <img src="./image/seed_sunflower.jpg" alt="Sunflower Seeds"
-                    class="w-full h-full object-cover pointer-events-none" loading="lazy" />
+                <div class="w-18 h-18 sm:w-20 sm:h-20 rounded-full overflow-hidden shadow-xs border-2 border-emerald-100 group-hover:border-emerald-500 group-hover:scale-105 transition-all bg-emerald-50/50">
+                  <img src="./image/seed_sunflower.jpg" alt="Sunflower Seeds" class="w-full h-full object-cover pointer-events-none" loading="lazy" />
                 </div>
                 <span class="text-xs sm:text-sm font-black text-gray-900 mt-1.5 leading-tight">Sunflower</span>
               </div>
-
-              <!-- 4. Flax Seeds -->
               <div class="flex flex-col items-center shrink-0 text-center select-none group w-20 sm:w-24">
-                <div
-                  class="w-18 h-18 sm:w-20 sm:h-20 rounded-full overflow-hidden shadow-xs border-2 border-emerald-100 group-hover:border-emerald-500 group-hover:scale-105 transition-all bg-emerald-50/50">
-                  <img src="./image/seed_flax.jpg" alt="Flax Seeds"
-                    class="w-full h-full object-cover pointer-events-none" loading="lazy" />
+                <div class="w-18 h-18 sm:w-20 sm:h-20 rounded-full overflow-hidden shadow-xs border-2 border-emerald-100 group-hover:border-emerald-500 group-hover:scale-105 transition-all bg-emerald-50/50">
+                  <img src="./image/seed_flax.jpg" alt="Flax Seeds" class="w-full h-full object-cover pointer-events-none" loading="lazy" />
                 </div>
                 <span class="text-xs sm:text-sm font-black text-gray-900 mt-1.5 leading-tight">Flax</span>
               </div>
-
-              <!-- 5. Black Sesame Seeds -->
               <div class="flex flex-col items-center shrink-0 text-center select-none group w-20 sm:w-24">
-                <div
-                  class="w-18 h-18 sm:w-20 sm:h-20 rounded-full overflow-hidden shadow-xs border-2 border-emerald-100 group-hover:border-emerald-500 group-hover:scale-105 transition-all bg-emerald-50/50">
-                  <img src="./image/seed_sesame.jpg" alt="Black Sesame Seeds"
-                    class="w-full h-full object-cover pointer-events-none" loading="lazy" />
+                <div class="w-18 h-18 sm:w-20 sm:h-20 rounded-full overflow-hidden shadow-xs border-2 border-emerald-100 group-hover:border-emerald-500 group-hover:scale-105 transition-all bg-emerald-50/50">
+                  <img src="./image/seed_sesame.jpg" alt="Black Sesame Seeds" class="w-full h-full object-cover pointer-events-none" loading="lazy" />
                 </div>
-                <span class="text-xs sm:text-sm font-black text-gray-900 mt-1.5 leading-tight">Black</span>
+                <span class="text-xs sm:text-sm font-black text-gray-900 mt-1.5 leading-tight">Black Sesame</span>
               </div>
-
-              <!-- 6. Char Magaz Seeds -->
               <div class="flex flex-col items-center shrink-0 text-center select-none group w-20 sm:w-24">
-                <div
-                  class="w-18 h-18 sm:w-20 sm:h-20 rounded-full overflow-hidden shadow-xs border-2 border-emerald-100 group-hover:border-emerald-500 group-hover:scale-105 transition-all bg-emerald-50/50">
-                  <img src="./image/seed_melon.jpg" alt="Char Magaz Melon Seeds"
-                    class="w-full h-full object-cover pointer-events-none" loading="lazy" />
+                <div class="w-18 h-18 sm:w-20 sm:h-20 rounded-full overflow-hidden shadow-xs border-2 border-emerald-100 group-hover:border-emerald-500 group-hover:scale-105 transition-all bg-emerald-50/50">
+                  <img src="./image/seed_melon.jpg" alt="Char Magaz Melon Seeds" class="w-full h-full object-cover pointer-events-none" loading="lazy" />
                 </div>
                 <span class="text-xs sm:text-sm font-black text-gray-900 mt-1.5 leading-tight">Char Magaz</span>
               </div>
@@ -661,79 +718,80 @@
 
 
 
-    <!-- Section 3: How to Enjoy? (Infographic Banner as per Reference Design) -->
-    <section class="pt-2">
+    <!-- Section 3: How to Use? (Hinglish & Urdu Guide) -->
+    <section id="howToUseSection" class="pt-2 scroll-mt-14">
       <div
-        class="bg-[#ebf7f0] rounded-3xl p-3.5 sm:p-4 border border-emerald-100/90 shadow-2xs flex items-center justify-between gap-2 overflow-hidden relative">
-        <div class="space-y-2 max-w-[62%] sm:max-w-[68%]">
+        class="bg-[#ebf7f0] rounded-3xl p-3.5 sm:p-4 border border-emerald-100/90 shadow-2xs space-y-3 overflow-hidden relative">
+        <div class="flex items-center justify-between gap-2">
           <div>
             <h2 class="text-base sm:text-lg font-black text-emerald-950 tracking-tight leading-tight">
-              How to Enjoy?
+              Kaise Use Karein? • استعمال کا طریقہ
             </h2>
-            <p class="text-[10px] sm:text-xs text-emerald-800/80 font-medium mt-0.5 leading-snug">
-              Add it to your meals & make them healthier.
+            <p class="text-[11px] sm:text-xs text-emerald-800/90 font-medium mt-0.5 leading-snug">
+              Rozana 1-2 chammach apne khane mein milayein • روزانہ 1-2 چمچ کھائیں
             </p>
           </div>
-
-          <!-- 4 Usage Real Food Photos for Immediate Understanding -->
-          <div class="flex items-center gap-2 sm:gap-3.5 pt-0.5">
-            <div class="flex flex-col items-center text-center">
-              <div
-                class="w-9 h-9 sm:w-11 sm:h-11 rounded-full overflow-hidden shadow-2xs border-2 border-emerald-500 bg-white">
-                <img src="./image/enjoy_smoothie.jpg" alt="Smoothies" class="w-full h-full object-cover"
-                  loading="lazy" />
-              </div>
-              <span class="text-[9px] sm:text-[10px] font-bold text-emerald-950 mt-1">Smoothies</span>
-            </div>
-
-            <div class="flex flex-col items-center text-center">
-              <div
-                class="w-9 h-9 sm:w-11 sm:h-11 rounded-full overflow-hidden shadow-2xs border-2 border-emerald-500 bg-white">
-                <img src="./image/enjoy_yogurt.jpg" alt="Yogurt" class="w-full h-full object-cover" loading="lazy" />
-              </div>
-              <span class="text-[9px] sm:text-[10px] font-bold text-emerald-950 mt-1">Yogurt</span>
-            </div>
-
-            <div class="flex flex-col items-center text-center">
-              <div
-                class="w-9 h-9 sm:w-11 sm:h-11 rounded-full overflow-hidden shadow-2xs border-2 border-emerald-500 bg-white">
-                <img src="./image/enjoy_salad.jpg" alt="Salads" class="w-full h-full object-cover" loading="lazy" />
-              </div>
-              <span class="text-[9px] sm:text-[10px] font-bold text-emerald-950 mt-1">Salads</span>
-            </div>
-
-            <div class="flex flex-col items-center text-center">
-              <div
-                class="w-9 h-9 sm:w-11 sm:h-11 rounded-full overflow-hidden shadow-2xs border-2 border-emerald-500 bg-white">
-                <img src="./image/enjoy_oats.jpg" alt="Oats" class="w-full h-full object-cover" loading="lazy" />
-              </div>
-              <span class="text-[9px] sm:text-[10px] font-bold text-emerald-950 mt-1">Oats</span>
-            </div>
-          </div>
-
-          <!-- Script Handwriting Accent -->
-          <div class="pt-0.5">
-            <span
-              class="font-hand text-sm sm:text-base text-emerald-800 font-bold tracking-wide flex items-center gap-1">
-              Healthy Habits, Better You ♡
-            </span>
+          <div class="shrink-0 w-16 h-16 sm:w-20 sm:h-20 rounded-2xl overflow-hidden shadow-xs border-2 border-white">
+            <img src="./image/gallery_4_lifestyle_bowl.jpg" alt="Enjoy Magical Seeds with Yogurt and Breakfast Bowl"
+              class="w-full h-full object-cover object-center" loading="lazy" />
           </div>
         </div>
 
-        <!-- Right: Appetizing Bowl with Seeds Photo -->
-        <div class="shrink-0 w-24 h-24 sm:w-32 sm:h-32 rounded-2xl overflow-hidden shadow-xs border-2 border-white">
-          <img src="./image/smoothie_bowl_enjoy.jpg" alt="Enjoy Magical Seeds with Yogurt and Breakfast Bowl"
-            class="w-full h-full object-cover object-center" loading="lazy" />
+        <!-- 4 Ways to Use in Hinglish & Urdu -->
+        <div class="grid grid-cols-2 gap-2 text-left">
+          <div class="bg-white/90 rounded-2xl p-2.5 border border-emerald-100 flex items-start gap-2 shadow-2xs">
+            <span class="w-8 h-8 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center text-xs shrink-0">
+              <i class="fa-solid fa-blender"></i>
+            </span>
+            <div class="min-w-0">
+              <div class="text-[11px] font-black text-emerald-950 leading-tight">Smoothie / Shake</div>
+              <div class="text-[10px] text-gray-600 font-medium leading-snug mt-0.5">Smoothie mein 1 chammach milayein</div>
+              <div class="text-[11px] text-emerald-800 font-bold leading-snug mt-0.5" dir="rtl">اسموتھی میں ملائیں</div>
+            </div>
+          </div>
+
+          <div class="bg-white/90 rounded-2xl p-2.5 border border-emerald-100 flex items-start gap-2 shadow-2xs">
+            <span class="w-8 h-8 rounded-full bg-amber-100 text-amber-700 flex items-center justify-center text-xs shrink-0">
+              <i class="fa-solid fa-bowl-food"></i>
+            </span>
+            <div class="min-w-0">
+              <div class="text-[11px] font-black text-emerald-950 leading-tight">Dahi / Yogurt</div>
+              <div class="text-[10px] text-gray-600 font-medium leading-snug mt-0.5">Dahi ya raita ke upar daalein</div>
+              <div class="text-[11px] text-emerald-800 font-bold leading-snug mt-0.5" dir="rtl">دہی کے اوپر ڈالیں</div>
+            </div>
+          </div>
+
+          <div class="bg-white/90 rounded-2xl p-2.5 border border-emerald-100 flex items-start gap-2 shadow-2xs">
+            <span class="w-8 h-8 rounded-full bg-green-100 text-green-700 flex items-center justify-center text-xs shrink-0">
+              <i class="fa-solid fa-leaf"></i>
+            </span>
+            <div class="min-w-0">
+              <div class="text-[11px] font-black text-emerald-950 leading-tight">Salad / Khana</div>
+              <div class="text-[10px] text-gray-600 font-medium leading-snug mt-0.5">Salad mein crunch ke liye daalein</div>
+              <div class="text-[11px] text-emerald-800 font-bold leading-snug mt-0.5" dir="rtl">سلاد کے ساتھ کھائیں</div>
+            </div>
+          </div>
+
+          <div class="bg-white/90 rounded-2xl p-2.5 border border-emerald-100 flex items-start gap-2 shadow-2xs">
+            <span class="w-8 h-8 rounded-full bg-teal-100 text-teal-700 flex items-center justify-center text-xs shrink-0">
+              <i class="fa-solid fa-spoon"></i>
+            </span>
+            <div class="min-w-0">
+              <div class="text-[11px] font-black text-emerald-950 leading-tight">Oats / Seedha</div>
+              <div class="text-[10px] text-gray-600 font-medium leading-snug mt-0.5">Oats ya roz 1-2 chammach khayein</div>
+              <div class="text-[11px] text-emerald-800 font-bold leading-snug mt-0.5" dir="rtl">اوٹس یا 1-2 چمچ کھائیں</div>
+            </div>
+          </div>
         </div>
       </div>
     </section>
 
-    <!-- Mid-page Action Banner (As shown in Screenshot 2 & 3) -->
+    <!-- Mid-page Action Banner -->
     <div class="relative rounded-2xl overflow-hidden shadow-xs mt-3">
-      <img src="./image/lifestyle_banner.jpg" alt="Pure Natural Wholesome Banner"
+      <img src="./image/gallery_5_benefits.jpg" alt="Pure Natural Wholesome Banner"
         class="w-full h-36 sm:h-44 object-cover" loading="lazy" />
       <div
-        class="absolute inset-0 bg-gradient-to-r from-emerald-950/85 via-emerald-900/60 to-transparent flex items-center justify-between p-4 sm:p-5 text-white">
+        class="absolute inset-0 bg-gradient-to-r from-emerald-950/90 via-emerald-900/65 to-transparent flex items-center justify-between p-4 sm:p-5 text-white">
         <div class="max-w-[65%] space-y-1">
           <h3 class="font-extrabold text-base sm:text-xl leading-tight">Pure. Natural. Wholesome.</h3>
           <p class="text-xs text-emerald-100/90 leading-snug">Your daily dose of nutrition, straight from nature.</p>
@@ -744,6 +802,118 @@
         </button>
       </div>
     </div>
+
+    <!-- Section 3B: Real Product & Usage Shorts (Horizontal Swipe 9:16 + Full Guide Video, Clean Thumbnail & Center Play/Pause Only) -->
+    <section id="shortsVideoSection" class="space-y-3 pt-3 border-t border-gray-100 scroll-mt-14">
+      <div class="flex items-center justify-between">
+        <div>
+          <h2 class="text-xl sm:text-2xl font-black text-gray-900 tracking-tight">Why &amp; How to Use (Videos)</h2>
+          <p class="text-gray-500 text-xs font-medium">Swipe horizontally • Tap center to play/pause</p>
+        </div>
+        <span class="bg-emerald-50 text-emerald-800 font-bold text-[11px] px-2.5 py-1 rounded-full border border-emerald-100">
+          <i class="fa-solid fa-arrows-left-right mr-1 text-[9px]"></i>Swipe
+        </span>
+      </div>
+
+      <!-- Horizontal Swipeable Row (9:16 Custom Thumbnails + Custom Seekbar + Loader, No YT Controls) -->
+      <div class="flex gap-3.5 overflow-x-auto snap-x snap-mandatory no-scrollbar py-2 px-1">
+        <!-- Short 1 -->
+        <div class="glow-video-frame w-[74%] sm:w-[62%] shrink-0 snap-center rounded-2xl">
+          <div class="relative aspect-[9/16] rounded-[13px] overflow-hidden bg-black select-none">
+            <div class="absolute inset-x-0 -top-[78px] h-[calc(100%+156px)] pointer-events-none">
+              <div id="ytShort0" class="w-full h-full"></div>
+            </div>
+            <img id="ytShortThumb0" src="./image/thumb_short_1_9x16.jpg" alt="6 Power Seeds in 1 Pack"
+              class="absolute inset-0 z-[5] w-full h-full object-cover transition-opacity duration-150 pointer-events-none" />
+            <button type="button" onclick="toggleCustomVideo('short', 0)" aria-label="Play or Pause Video 1"
+              class="absolute inset-0 z-10 w-full h-full flex items-center justify-center bg-black/5 cursor-pointer">
+              <span id="ytShortBtn0"
+                class="w-16 h-16 rounded-full bg-gradient-to-br from-emerald-500 via-emerald-600 to-teal-700 text-white border-2 border-white/80 ring-4 ring-emerald-400/40 shadow-[0_0_24px_rgba(16,185,129,0.85)] flex items-center justify-center text-xl transition-all">
+                <i class="fa-solid fa-play ml-0.5"></i>
+              </span>
+            </button>
+            <div class="absolute bottom-2.5 inset-x-2.5 z-20 flex items-center gap-2 bg-black/50 backdrop-blur-xs px-2.5 py-1 rounded-full">
+              <input id="ytShortSeek0" type="range" min="0" max="100" value="0" step="0.5"
+                oninput="seekCustomVideo('short', 0, this.value)" onclick="event.stopPropagation()"
+                class="w-full h-1.5 accent-emerald-400 cursor-pointer rounded-full" />
+              <span id="ytShortTime0" class="text-[10px] font-bold text-white/90 tabular-nums shrink-0">0:00</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Short 2 -->
+        <div class="glow-video-frame w-[74%] sm:w-[62%] shrink-0 snap-center rounded-2xl">
+          <div class="relative aspect-[9/16] rounded-[13px] overflow-hidden bg-black select-none">
+            <div class="absolute inset-x-0 -top-[78px] h-[calc(100%+156px)] pointer-events-none">
+              <div id="ytShort1" class="w-full h-full"></div>
+            </div>
+            <img id="ytShortThumb1" src="./image/thumb_short_2_9x16.jpg" alt="Rozana Kaise Khayein"
+              class="absolute inset-0 z-[5] w-full h-full object-cover transition-opacity duration-150 pointer-events-none" />
+            <button type="button" onclick="toggleCustomVideo('short', 1)" aria-label="Play or Pause Video 2"
+              class="absolute inset-0 z-10 w-full h-full flex items-center justify-center bg-black/5 cursor-pointer">
+              <span id="ytShortBtn1"
+                class="w-16 h-16 rounded-full bg-gradient-to-br from-emerald-500 via-emerald-600 to-teal-700 text-white border-2 border-white/80 ring-4 ring-emerald-400/40 shadow-[0_0_24px_rgba(16,185,129,0.85)] flex items-center justify-center text-xl transition-all">
+                <i class="fa-solid fa-play ml-0.5"></i>
+              </span>
+            </button>
+            <div class="absolute bottom-2.5 inset-x-2.5 z-20 flex items-center gap-2 bg-black/50 backdrop-blur-xs px-2.5 py-1 rounded-full">
+              <input id="ytShortSeek1" type="range" min="0" max="100" value="0" step="0.5"
+                oninput="seekCustomVideo('short', 1, this.value)" onclick="event.stopPropagation()"
+                class="w-full h-1.5 accent-emerald-400 cursor-pointer rounded-full" />
+              <span id="ytShortTime1" class="text-[10px] font-bold text-white/90 tabular-nums shrink-0">0:00</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Short 3 (Last Short) -->
+        <div class="glow-video-frame w-[74%] sm:w-[62%] shrink-0 snap-center rounded-2xl">
+          <div class="relative aspect-[9/16] rounded-[13px] overflow-hidden bg-black select-none">
+            <div class="absolute inset-x-0 -top-[78px] h-[calc(100%+156px)] pointer-events-none">
+              <div id="ytShort2" class="w-full h-full"></div>
+            </div>
+            <img id="ytShortThumb2" src="./image/thumb_short_3_9x16.jpg" alt="Why Magical Seeds"
+              class="absolute inset-0 z-[5] w-full h-full object-cover transition-opacity duration-150 pointer-events-none" />
+            <button type="button" onclick="toggleCustomVideo('short', 2)" aria-label="Play or Pause Video 3"
+              class="absolute inset-0 z-10 w-full h-full flex items-center justify-center bg-black/5 cursor-pointer">
+              <span id="ytShortBtn2"
+                class="w-16 h-16 rounded-full bg-gradient-to-br from-emerald-500 via-emerald-600 to-teal-700 text-white border-2 border-white/80 ring-4 ring-emerald-400/40 shadow-[0_0_24px_rgba(16,185,129,0.85)] flex items-center justify-center text-xl transition-all">
+                <i class="fa-solid fa-play ml-0.5"></i>
+              </span>
+            </button>
+            <div class="absolute bottom-2.5 inset-x-2.5 z-20 flex items-center gap-2 bg-black/50 backdrop-blur-xs px-2.5 py-1 rounded-full">
+              <input id="ytShortSeek2" type="range" min="0" max="100" value="0" step="0.5"
+                oninput="seekCustomVideo('short', 2, this.value)" onclick="event.stopPropagation()"
+                class="w-full h-1.5 accent-emerald-400 cursor-pointer rounded-full" />
+              <span id="ytShortTime2" class="text-[10px] font-bold text-white/90 tabular-nums shrink-0">0:00</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 4th YouTube Video (Original 16:9 Ratio & Original Thumbnail + Custom Seekbar + Loader, No YT Controls) -->
+      <div class="glow-video-frame rounded-2xl">
+        <div class="relative aspect-video w-full rounded-[13px] overflow-hidden bg-black select-none">
+          <div class="absolute inset-x-0 -top-[70px] h-[calc(100%+140px)] pointer-events-none">
+            <div id="ytShort3" class="w-full h-full"></div>
+          </div>
+          <img id="ytShortThumb3" src="https://i.ytimg.com/vi/NuaILYJq2jw/hqdefault.jpg" alt="Magical Seeds Full Video"
+            class="absolute inset-0 z-[5] w-full h-full object-cover transition-opacity duration-150 pointer-events-none" />
+          <button type="button" onclick="toggleCustomVideo('short', 3)" aria-label="Play or Pause Full Video"
+            class="absolute inset-0 z-10 w-full h-full flex items-center justify-center bg-black/5 cursor-pointer">
+            <span id="ytShortBtn3"
+              class="w-16 h-16 rounded-full bg-gradient-to-br from-emerald-500 via-emerald-600 to-teal-700 text-white border-2 border-white/80 ring-4 ring-emerald-400/40 shadow-[0_0_24px_rgba(16,185,129,0.85)] flex items-center justify-center text-xl transition-all">
+              <i class="fa-solid fa-play ml-0.5"></i>
+            </span>
+          </button>
+          <div class="absolute bottom-2 inset-x-2.5 z-20 flex items-center gap-2 bg-black/50 backdrop-blur-xs px-2.5 py-1 rounded-full">
+            <input id="ytShortSeek3" type="range" min="0" max="100" value="0" step="0.5"
+              oninput="seekCustomVideo('short', 3, this.value)" onclick="event.stopPropagation()"
+              class="w-full h-1.5 accent-emerald-400 cursor-pointer rounded-full" />
+            <span id="ytShortTime3" class="text-[10px] font-bold text-white/90 tabular-nums shrink-0">0:00</span>
+          </div>
+        </div>
+      </div>
+    </section>
 
     </section>
 
@@ -787,7 +957,7 @@
 
 
     <!-- Section 5: Why Choose Magical Seeds vs Market Packets -->
-    <section class="space-y-3 pt-3 border-t border-gray-100">
+    <section id="whyToUseSection" class="space-y-3 pt-3 border-t border-gray-100 scroll-mt-14">
       <div>
         <h2 class="text-xl sm:text-2xl font-black text-gray-900 tracking-tight">Why Magical Seeds?</h2>
         <p class="text-gray-500 text-xs font-medium">Crafted with care to preserve maximum enzymes and freshness</p>
@@ -947,10 +1117,25 @@
   </main>
 
 
-  <!-- Sticky Bottom Bar for Mobile (Thicker Strip with Enhanced Presence) -->
+  <!-- Sticky Bottom Bar for Mobile (Thicker Strip with Enhanced Presence + Why/How Quick Jumps) -->
   <div
-    class="fixed bottom-0 left-0 right-0 z-40 bg-white/95 backdrop-blur-md border-t border-gray-200 py-3 sm:py-3.5 px-3.5 sm:px-4 shadow-[0_-8px_30px_rgba(0,0,0,0.12)]">
-    <div class="max-w-md sm:max-w-lg mx-auto flex items-center justify-between gap-3">
+    class="fixed bottom-0 left-0 right-0 z-40 bg-white/95 backdrop-blur-md border-t border-gray-200 pt-2 pb-3 sm:pb-3.5 px-3.5 sm:px-4 shadow-[0_-8px_30px_rgba(0,0,0,0.12)]">
+    <div class="max-w-md sm:max-w-lg mx-auto space-y-2">
+      <!-- Quick Jump Pills: Highlighted Why & How to Use Buttons -->
+      <div class="flex items-center gap-2">
+        <a href="#shortsVideoSection"
+          class="flex-1 py-2 px-3 rounded-xl bg-gradient-to-r from-emerald-700 to-emerald-600 hover:from-emerald-800 hover:to-emerald-700 text-white shadow-xs text-[11px] font-black text-center flex items-center justify-center gap-1.5 transition-all active:scale-95">
+          <i class="fa-solid fa-circle-question text-amber-300 text-xs"></i>
+          <span>Why to Use?</span>
+        </a>
+        <a href="#shortsVideoSection"
+          class="flex-1 py-2 px-3 rounded-xl bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 text-white shadow-xs text-[11px] font-black text-center flex items-center justify-center gap-1.5 transition-all active:scale-95">
+          <i class="fa-solid fa-play text-white text-[10px]"></i>
+          <span>How to Use?</span>
+        </a>
+      </div>
+
+      <div class="flex items-center justify-between gap-3">
 
       <!-- Left: Prominent Price Tag (Adjusted - Zero Overlap) -->
       <div class="flex flex-col justify-center shrink-0 pr-1 select-none">
@@ -993,7 +1178,6 @@
           </div>
         </button>
       </div>
-
     </div>
   </div>
 
@@ -1030,7 +1214,7 @@
 
           <!-- Product Snapshot Card -->
           <div class="flex items-center gap-3 p-2.5 rounded-2xl bg-[#f2f9f5] border border-emerald-100">
-            <img src="./image/product_hero_pack.png" alt="Magical Seeds"
+            <img src="./image/gallery_1_hero_pack.jpg" alt="Magical Seeds"
               class="w-14 h-14 object-contain rounded-xl bg-white p-1 border border-emerald-100 shadow-2xs" />
             <div class="flex-1 min-w-0">
               <h4 class="font-extrabold text-xs text-gray-900 truncate">Magical Seeds — 6-in-1 Mixed Seeds</h4>
@@ -1318,37 +1502,34 @@
     let selectedPaymentMode = "ONLINE"; // "ONLINE" (default focus with offer) or "COD"
 
     // ==========================================
-    // 1. HERO PRODUCT CAROUSEL (SMOOTH 1:1 HAND DRAG + INFINITE LOOP)
+    // 1. HERO PRODUCT CAROUSEL (NATIVE SNAP SWIPE + MOUSE DRAG + ARROWS/DOTS)
     // ==========================================
     const sliderContainer = document.getElementById("productSlider");
-    const sliderWrapper = sliderContainer ? sliderContainer.parentElement : null;
-    const totalRealSlides = 7;
-    let currentSlide = 1; // 1 = First real slide (0 is clone of slide 7, 8 is clone of slide 1)
-    let isDragging = false;
-    let startX = 0;
-    let startY = 0;
-    let currentDragDelta = 0;
-    let isHorizontalSwipe = null;
-    let isTransitioning = false;
-    let carouselAutoTimer = null;
+    const totalRealSlides = 9;
+    let currentSlideIndex = 0;
+    let galleryScrollSettleTimer = null;
 
-    function getSliderWidth() {
-      return sliderWrapper ? sliderWrapper.offsetWidth : window.innerWidth;
+    function handleGallerySlideChange(realIndex) {
+      if (typeof galleryPlayers === "undefined") return;
+      galleryPlayers.forEach((player, idx) => {
+        if (!player || typeof player.pauseVideo !== "function") return;
+        if (realIndex === idx + 1) {
+          setLoaderState("gallery", idx);
+          player.playVideo();
+        } else {
+          player.pauseVideo();
+        }
+      });
     }
 
-    function setSlidePosition(index, animate = true) {
-      if (!sliderContainer) return;
-      if (animate) {
-        sliderContainer.style.transition = "transform 0.35s cubic-bezier(0.25, 1, 0.5, 1)";
-      } else {
-        sliderContainer.style.transition = "none";
+    function updateDots(realIndex, triggerVideo = false) {
+      if (realIndex !== currentSlideIndex) {
+        currentSlideIndex = realIndex;
       }
-      sliderContainer.style.transform = `translateX(-${index * 100}%)`;
-      updateDots(index);
-    }
-
-    function updateDots(index) {
-      const realIndex = (index - 1 + totalRealSlides) % totalRealSlides;
+      if (triggerVideo) {
+        clearTimeout(galleryScrollSettleTimer);
+        galleryScrollSettleTimer = setTimeout(() => handleGallerySlideChange(realIndex), 120);
+      }
       const dots = document.querySelectorAll("#sliderDotsContainer span");
       dots.forEach((dot, i) => {
         if (i === realIndex) {
@@ -1359,122 +1540,53 @@
       });
     }
 
-    // Seamless infinite loop jump on transitionend
-    if (sliderContainer) {
-      sliderContainer.addEventListener("transitionend", () => {
-        isTransitioning = false;
-        if (currentSlide === 0) {
-          currentSlide = totalRealSlides;
-          setSlidePosition(currentSlide, false);
-        } else if (currentSlide === totalRealSlides + 1) {
-          currentSlide = 1;
-          setSlidePosition(currentSlide, false);
-        }
-      });
+    function goToRealSlide(realIndex) {
+      if (!sliderContainer) return;
+      const targetIndex = (realIndex + totalRealSlides) % totalRealSlides;
+      sliderContainer.scrollTo({ left: targetIndex * sliderContainer.clientWidth, behavior: "smooth" });
+      updateDots(targetIndex, true);
     }
 
     function scrollSlide(dir) {
-      if (isTransitioning) return;
-      isTransitioning = true;
-      currentSlide += dir;
-      setSlidePosition(currentSlide, true);
+      goToRealSlide(currentSlideIndex + dir);
     }
 
-    function goToRealSlide(realIndex) {
-      if (isTransitioning) return;
-      isTransitioning = true;
-      currentSlide = realIndex + 1;
-      setSlidePosition(currentSlide, true);
-    }
-
-    // --- SMOOTH 1:1 REAL-TIME TOUCH DRAG WITH FINGERS (NO AUTO-SCROLL) ---
-    if (sliderWrapper) {
-      sliderWrapper.addEventListener("touchstart", (e) => {
-        if (isTransitioning) return;
-        isDragging = true;
-        isHorizontalSwipe = null;
-        startX = e.touches[0].clientX;
-        startY = e.touches[0].clientY;
-        currentDragDelta = 0;
-        sliderContainer.style.transition = "none";
+    if (sliderContainer) {
+      // Sync dots immediately on scroll; trigger video play/pause only after swipe settles
+      sliderContainer.addEventListener("scroll", () => {
+        const w = sliderContainer.clientWidth || 1;
+        const idx = Math.round(sliderContainer.scrollLeft / w);
+        if (idx >= 0 && idx < totalRealSlides) {
+          if (idx !== currentSlideIndex) updateDots(idx, false);
+          clearTimeout(galleryScrollSettleTimer);
+          galleryScrollSettleTimer = setTimeout(() => handleGallerySlideChange(idx), 160);
+        }
       }, { passive: true });
 
-      sliderWrapper.addEventListener("touchmove", (e) => {
-        if (!isDragging) return;
-        const x = e.touches[0].clientX;
-        const y = e.touches[0].clientY;
-        const deltaX = x - startX;
-        const deltaY = y - startY;
-
-        if (isHorizontalSwipe === null) {
-          if (Math.abs(deltaX) > 6 || Math.abs(deltaY) > 6) {
-            isHorizontalSwipe = Math.abs(deltaX) > Math.abs(deltaY);
-          }
-        }
-
-        if (isHorizontalSwipe) {
-          if (e.cancelable) e.preventDefault();
-          currentDragDelta = deltaX;
-          sliderContainer.style.transform = `translateX(calc(-${currentSlide * 100}% + ${deltaX}px))`;
-        }
-      }, { passive: false });
-
-      const handleTouchEnd = () => {
-        if (!isDragging) return;
-        isDragging = false;
-        if (!isHorizontalSwipe && Math.abs(currentDragDelta) < 10) return;
-
-        const containerWidth = getSliderWidth() || 360;
-        const threshold = Math.min(containerWidth * 0.16, 45);
-
-        isTransitioning = true;
-        if (currentDragDelta < -threshold) {
-          currentSlide++;
-        } else if (currentDragDelta > threshold) {
-          currentSlide--;
-        }
-        setSlidePosition(currentSlide, true);
-      };
-
-      sliderWrapper.addEventListener("touchend", handleTouchEnd, { passive: true });
-      sliderWrapper.addEventListener("touchcancel", handleTouchEnd, { passive: true });
-
-      // --- SMOOTH MOUSE DRAG FOR DESKTOP ---
-      sliderWrapper.addEventListener("mousedown", (e) => {
-        if (isTransitioning) return;
-        isDragging = true;
-        startX = e.clientX;
-        currentDragDelta = 0;
-        sliderContainer.style.transition = "none";
-        sliderWrapper.classList.add("cursor-grabbing");
+      // Desktop mouse click-and-drag support
+      let isMouseDown = false;
+      let mouseStartX = 0;
+      let scrollStartLeft = 0;
+      sliderContainer.addEventListener("mousedown", (e) => {
+        if (e.target.closest("button, input")) return;
+        isMouseDown = true;
+        mouseStartX = e.pageX;
+        scrollStartLeft = sliderContainer.scrollLeft;
+        sliderContainer.classList.remove("snap-x");
       });
-
       window.addEventListener("mousemove", (e) => {
-        if (!isDragging) return;
-        const deltaX = e.clientX - startX;
-        currentDragDelta = deltaX;
-        sliderContainer.style.transform = `translateX(calc(-${currentSlide * 100}% + ${deltaX}px))`;
+        if (!isMouseDown) return;
+        e.preventDefault();
+        sliderContainer.scrollLeft = scrollStartLeft - (e.pageX - mouseStartX);
       });
-
       window.addEventListener("mouseup", () => {
-        if (!isDragging) return;
-        isDragging = false;
-        sliderWrapper.classList.remove("cursor-grabbing");
-        const containerWidth = getSliderWidth() || 360;
-        const threshold = Math.min(containerWidth * 0.16, 45);
-
-        isTransitioning = true;
-        if (currentDragDelta < -threshold) {
-          currentSlide++;
-        } else if (currentDragDelta > threshold) {
-          currentSlide--;
-        }
-        setSlidePosition(currentSlide, true);
+        if (!isMouseDown) return;
+        isMouseDown = false;
+        sliderContainer.classList.add("snap-x");
+        const w = sliderContainer.clientWidth || 1;
+        goToRealSlide(Math.round(sliderContainer.scrollLeft / w));
       });
     }
-
-    // Initialize position at first real slide (Manual only, NO auto-scroll timer)
-    setSlidePosition(1, false);
 
     // ==========================================
     // 2. 6 POWER SEEDS (FAST AUTO-SCROLL + SMOOTH MANUAL DRAG)
@@ -2129,7 +2241,7 @@
           currency: "INR",
           name: "Magical Seeds",
           description: `Magical Seeds (${tier.title})`,
-          image: "./image/product_hero_pack.png",
+          image: "./image/gallery_1_hero_pack.jpg",
           notes: {
             order_id: onlineOrderId,
             name: name,
@@ -2210,6 +2322,157 @@
           }
           alert("Payment gateway loading error. Please choose Cash on Delivery.");
         }
+      }
+    }
+
+    // ==========================================
+    // CUSTOM VIDEO PLAYER (NO YT CONTROLS, CIRCULAR LOADER, CUSTOM SEEKBAR)
+    // ==========================================
+    const galleryVideoIds = ["NuaILYJq2jw", "-c7F81cEFQU", "sU3I8PDaIDI", "zQkDgCRN_SI"];
+    const shortVideoIds = ["-c7F81cEFQU", "sU3I8PDaIDI", "zQkDgCRN_SI", "NuaILYJq2jw"];
+    const galleryPlayers = [];
+    const shortPlayers = [];
+
+    const PLAY_BTN_CLASS = "w-16 h-16 rounded-full bg-gradient-to-br from-emerald-500 via-emerald-600 to-teal-700 text-white border-2 border-white/80 ring-4 ring-emerald-400/40 shadow-[0_0_24px_rgba(16,185,129,0.85)] flex items-center justify-center text-xl transition-all";
+    const PAUSE_BTN_CLASS = "w-14 h-14 rounded-full opacity-0 pointer-events-none transition-opacity duration-150";
+    const LOADER_BTN_CLASS = "w-16 h-16 rounded-full bg-black/60 backdrop-blur-md flex items-center justify-center shadow-xl";
+    const SPINNER_HTML = '<span class="w-9 h-9 rounded-full border-4 border-white/25 border-t-emerald-400 animate-spin"></span>';
+
+    function getElPrefix(type) {
+      return type === "gallery" ? "ytGallery" : "ytShort";
+    }
+
+    function setLoaderState(type, idx) {
+      const btn = document.getElementById(`${getElPrefix(type)}Btn${idx}`);
+      if (!btn) return;
+      btn.className = LOADER_BTN_CLASS;
+      btn.innerHTML = SPINNER_HTML;
+    }
+
+    function updateVideoUI(type, idx, state) {
+      const prefix = getElPrefix(type);
+      const btn = document.getElementById(`${prefix}Btn${idx}`);
+      const thumb = document.getElementById(`${prefix}Thumb${idx}`);
+      if (!btn) return;
+
+      if (state === YT.PlayerState.PLAYING) {
+        if (thumb) thumb.classList.add("opacity-0");
+        btn.className = PAUSE_BTN_CLASS;
+        btn.innerHTML = '<i class="fa-solid fa-pause"></i>';
+      } else if (state === YT.PlayerState.BUFFERING) {
+        btn.className = LOADER_BTN_CLASS;
+        btn.innerHTML = SPINNER_HTML;
+      } else {
+        if (thumb) thumb.classList.remove("opacity-0");
+        btn.className = PLAY_BTN_CLASS;
+        btn.innerHTML = '<i class="fa-solid fa-play ml-0.5"></i>';
+      }
+    }
+
+    function formatSecs(sec) {
+      const s = Math.max(0, Math.floor(sec || 0));
+      const m = Math.floor(s / 60);
+      const r = s % 60;
+      return `${m}:${r < 10 ? "0" : ""}${r}`;
+    }
+
+    (function loadYouTubeAPI() {
+      const tag = document.createElement("script");
+      tag.src = "https://www.youtube.com/iframe_api";
+      document.head.appendChild(tag);
+    })();
+
+    function pauseAllVideosExcept(type, index) {
+      galleryPlayers.forEach((p, i) => {
+        if ((type !== "gallery" || i !== index) && p && typeof p.pauseVideo === "function") p.pauseVideo();
+      });
+      shortPlayers.forEach((p, i) => {
+        if ((type !== "short" || i !== index) && p && typeof p.pauseVideo === "function") p.pauseVideo();
+      });
+    }
+
+    window.onYouTubeIframeAPIReady = function () {
+      const playerVarsFor = (videoId) => ({
+        controls: 0, modestbranding: 1, rel: 0, playsinline: 1,
+        fs: 0, disablekb: 1, iv_load_policy: 3, loop: 1, playlist: videoId
+      });
+
+      galleryVideoIds.forEach((videoId, idx) => {
+        galleryPlayers[idx] = new YT.Player(`ytGalleryVid${idx}`, {
+          videoId: videoId,
+          playerVars: playerVarsFor(videoId),
+          events: {
+            onStateChange: (e) => {
+              updateVideoUI("gallery", idx, e.data);
+              if (e.data === YT.PlayerState.PLAYING) pauseAllVideosExcept("gallery", idx);
+            }
+          }
+        });
+      });
+
+      shortVideoIds.forEach((videoId, idx) => {
+        shortPlayers[idx] = new YT.Player(`ytShort${idx}`, {
+          videoId: videoId,
+          playerVars: playerVarsFor(videoId),
+          events: {
+            onStateChange: (e) => {
+              updateVideoUI("short", idx, e.data);
+              if (e.data === YT.PlayerState.PLAYING) pauseAllVideosExcept("short", idx);
+            }
+          }
+        });
+      });
+
+      // Sync custom seekbars + ensure spinner/thumbnail hide immediately when PLAYING
+      setInterval(() => {
+        const syncGroup = (players, type) => {
+          players.forEach((p, idx) => {
+            if (!p || typeof p.getDuration !== "function") return;
+            if (typeof p.getPlayerState === "function" && p.getPlayerState() === YT.PlayerState.PLAYING) {
+              const thumb = document.getElementById(`${getElPrefix(type)}Thumb${idx}`);
+              const btn = document.getElementById(`${getElPrefix(type)}Btn${idx}`);
+              if (thumb && !thumb.classList.contains("opacity-0")) thumb.classList.add("opacity-0");
+              if (btn && btn.className !== PAUSE_BTN_CLASS) {
+                btn.className = PAUSE_BTN_CLASS;
+                btn.innerHTML = "";
+              }
+            }
+            const dur = p.getDuration();
+            if (!dur) return;
+            const cur = p.getCurrentTime() || 0;
+            const seekEl = document.getElementById(`${getElPrefix(type)}Seek${idx}`);
+            const timeEl = document.getElementById(`${getElPrefix(type)}Time${idx}`);
+            if (seekEl && document.activeElement !== seekEl) {
+              seekEl.value = ((cur / dur) * 100).toFixed(1);
+            }
+            if (timeEl) {
+              timeEl.innerText = formatSecs(cur);
+            }
+          });
+        };
+        syncGroup(galleryPlayers, "gallery");
+        syncGroup(shortPlayers, "short");
+      }, 250);
+    };
+
+    function toggleCustomVideo(type, idx) {
+      const p = type === "gallery" ? galleryPlayers[idx] : shortPlayers[idx];
+      if (!p || typeof p.getPlayerState !== "function") return;
+      if (p.getPlayerState() === YT.PlayerState.PLAYING) {
+        p.pauseVideo();
+      } else {
+        pauseAllVideosExcept(type, idx);
+        setLoaderState(type, idx);
+        p.playVideo();
+      }
+    }
+
+    function seekCustomVideo(type, idx, pct) {
+      const p = type === "gallery" ? galleryPlayers[idx] : shortPlayers[idx];
+      if (!p || typeof p.getDuration !== "function") return;
+      const dur = p.getDuration();
+      if (dur > 0) {
+        p.seekTo((parseFloat(pct) / 100) * dur, true);
       }
     }
   </script>
