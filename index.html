@@ -1462,52 +1462,6 @@
           </button>
         </form>
 
-        <!-- COD OTP Verification View (Hidden by default) -->
-        <div id="codOtpVerificationView" class="hidden space-y-4 text-center py-2">
-          <div
-            class="w-12 h-12 rounded-full bg-emerald-100 text-[#0c5836] mx-auto flex items-center justify-center text-xl shadow-xs">
-            <i class="fa-brands fa-whatsapp"></i>
-          </div>
-          <div class="space-y-1">
-            <h4 class="font-extrabold text-base text-gray-900">Verify Your Mobile Number</h4>
-            <p class="text-xs text-gray-500">
-              We sent a 4-digit verification code to <span id="otpPhoneDisplay" class="font-bold text-gray-800"></span>
-              via WhatsApp / SMS.
-            </p>
-          </div>
-
-
-          <div class="flex justify-center gap-2 py-2">
-            <input type="text" id="otpDigit1" maxlength="1"
-              class="w-12 h-12 text-center text-xl font-bold border-2 border-gray-300 rounded-xl focus:border-emerald-600 focus:outline-none"
-              oninput="focusNextInput(this, 'otpDigit2')" />
-            <input type="text" id="otpDigit2" maxlength="1"
-              class="w-12 h-12 text-center text-xl font-bold border-2 border-gray-300 rounded-xl focus:border-emerald-600 focus:outline-none"
-              oninput="focusNextInput(this, 'otpDigit3')" />
-            <input type="text" id="otpDigit3" maxlength="1"
-              class="w-12 h-12 text-center text-xl font-bold border-2 border-gray-300 rounded-xl focus:border-emerald-600 focus:outline-none"
-              oninput="focusNextInput(this, 'otpDigit4')" />
-            <input type="text" id="otpDigit4" maxlength="1"
-              class="w-12 h-12 text-center text-xl font-bold border-2 border-gray-300 rounded-xl focus:border-emerald-600 focus:outline-none"
-              oninput="checkAndAutoSubmitOtp()" />
-          </div>
-
-          <button type="button" onclick="verifyCodOtpAndPlaceOrder()" id="verifyOtpBtn"
-            class="w-full cta-green-btn text-white font-extrabold py-3 px-4 rounded-xl text-sm shadow-md">
-            VERIFY & CONFIRM COD ORDER
-          </button>
-
-          <div class="flex items-center justify-between text-xs text-gray-500 px-2 pt-1">
-            <button type="button" onclick="backToEditOrderForm()" class="text-gray-500 hover:text-gray-800 underline">
-              ← Edit details
-            </button>
-            <button type="button" id="resendOtpBtn" onclick="resendCodOtp()"
-              class="text-emerald-700 font-bold hover:underline">
-              Resend OTP <span id="otpCountdownSpan">(30s)</span>
-            </button>
-          </div>
-        </div>
-
         <!-- Order Success View (Hidden by default) -->
         <div id="orderSuccessView" class="hidden text-center space-y-4 py-4">
           <div
@@ -2036,7 +1990,6 @@
 
     function showOrderSuccess(payload, waMsg) {
       document.getElementById("fastOrderForm").classList.add("hidden");
-      document.getElementById("codOtpVerificationView").classList.add("hidden");
       document.getElementById("orderSuccessView").classList.remove("hidden");
 
       document.getElementById("successOrderId").innerText = `#${payload.order_id}`;
@@ -2084,7 +2037,9 @@
       }
       try {
         if (order.method==="COD") {
-          await requestOtp(order);
+          const result=await checkoutApi("",order);
+          order.order_id=result.order_id;
+          finishCheckout(order,result);
           unlock();
           return;
         }

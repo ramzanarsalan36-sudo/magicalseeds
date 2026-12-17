@@ -20,7 +20,7 @@ globalThis.fetch=async (url,opts={})=>{
   const {hostname,pathname}=new URL(url);
   if(hostname==='identitytoolkit.googleapis.com') return Response.json({users:[{localId:JSON.parse(opts.body).idToken==='mock-admin'?'1BOEBP2qI0OzGls8UVs7a95TtD43':'other'}]});
   if(hostname==='evo.infispark.in'){
-    if(pathname==='/instance/connectionState/demo') return Response.json({instance:{state:'open'}});
+    if(pathname==='/instance/connectionState/demo' || pathname==='/instance/connectionState/arsalan') return Response.json({instance:{state:'open'}});
     const msg=JSON.parse(opts.body);
     messages.push(msg);
     if(msg.text.includes("OTP:")) otp=msg.text.match(/\d{4}/)[0];
@@ -52,10 +52,6 @@ await call('webhooks/shiprocket',{},401);
 await call('checkout',{...order,total:1},400);
 const cod=await call('checkout',order,200);
 await call('checkout',order,429);
-const confirm={order_id:cod.order_id,phone:order.phone,method:'COD',otp};
-await call('checkout/confirm',{...confirm,otp:'0000'},400);
-await call('checkout/confirm',confirm,200);
-await call('checkout/confirm',confirm,400);
 assert.equal(db.get('/orders/'+cod.order_id+'.json').status,'CONFIRMED');
 const online=await call('checkout',{...order,total:229,method:'ONLINE'},200);
 const sign=s=>createHmac('sha256','test').update(s).digest('hex');
@@ -97,10 +93,7 @@ for(const method of ['COD','ONLINE']){
     fetch:(url,opts)=>worker.fetch(new Request(url,opts),env)};
   runInNewContext(html.slice(html.indexOf('async function checkoutApi'),html.indexOf('// CUSTOM VIDEO PLAYER')),ctx);
   await ctx.handleFastOrderSubmit({preventDefault(){}});
-  if(method==='COD'){
-    [...otp].forEach((digit,i)=>els['otpDigit'+(i+1)].value=digit);
-    await ctx.verifyCodOtpAndPlaceOrder();
-  } else {
+  if(method!=='COD'){
     assert.equal(gateway.order_id,payment.order_id);
     await gateway.handler(proof);
   }
@@ -109,7 +102,7 @@ for(const method of ['COD','ONLINE']){
   console.log(method,'form passed');
 }
 
-assert.ok(messages.every(m=>m.text.includes('COD OTP:')), 'No updates without consent');
+assert.equal(messages.length,0, 'No updates without consent');
 messages.length=0;
 db.clear();
 const paid=await call('checkout',{...order,total:229,method:'ONLINE',whatsappUpdates:true},200);
@@ -129,7 +122,6 @@ assert.match(messages[2].text,/out for delivery/);
 assert.match(messages[3].text,/marked delivered/);
 assert.ok(messages.every(m=>m.number==='91'+order.phone));
 const c=await call('checkout',{...order,whatsappUpdates:true},200);
-await call('checkout/confirm',{...confirm,order_id:c.order_id,otp},200);
 assert.match(messages.at(-1).text,/COD order confirmed/);
 env.EVO_ENABLED='false';
 await call('checkout',order,503);
