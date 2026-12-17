@@ -23,6 +23,18 @@
     content="Nature's goodness in every bite. Order today with Free Express Delivery & Cash on Delivery across India." />
   <meta name="twitter:image" content="./image/gallery_1_hero_pack.jpg" />
 
+  <link rel="icon" type="image/svg+xml"
+    href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230c5836'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' font-size='34'%3E🌱%3C/text%3E%3C/svg%3E" />
+
+  <!-- Google Analytics (Firebase measurementId: G-EKWXLF17FF) -->
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-EKWXLF17FF"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+    gtag('config', 'G-EKWXLF17FF');
+  </script>
+
   <!-- Fonts & Icons -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -37,9 +49,6 @@
   <!-- Cashfree Checkout SDK v3 & Razorpay Checkout SDK -->
   <script src="https://sdk.cashfree.com/js/v3/cashfree.js"></script>
   <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
-  <!-- Firebase App & Realtime Database Compat SDKs -->
-  <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
-  <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-database-compat.js"></script>
 
   <script>
     tailwind.config = {
@@ -1112,7 +1121,33 @@
       </div>
       <p>© <span id="currentYearSpan">2026</span> Magical Seeds. All rights reserved.</p>
       <p class="text-[11px] text-gray-400">Premium 6-in-1 Mixed Superfood Seeds • Pure & Natural Nutrition</p>
+      <div class="flex flex-wrap items-center justify-center gap-3 pt-1 text-[11px] text-gray-500">
+        <a href="tel:+919960997808" class="hover:text-emerald-700 font-semibold">+91 99609 97808</a>
+        <span>•</span>
+        <a href="mailto:smart@magicalseeds.com" class="hover:text-emerald-700 font-semibold">smart@magicalseeds.com</a>
+      </div>
+      <div class="flex flex-wrap items-center justify-center gap-3 pt-0.5 text-[11px] text-gray-500">
+        <button type="button" onclick="openPolicyModal('privacy')" class="hover:text-emerald-700 underline cursor-pointer">Privacy Policy</button>
+        <span>•</span>
+        <button type="button" onclick="openPolicyModal('refund')" class="hover:text-emerald-700 underline cursor-pointer">Refund &amp; Return Policy</button>
+        <span>•</span>
+        <button type="button" onclick="openPolicyModal('terms')" class="hover:text-emerald-700 underline cursor-pointer">Terms of Service</button>
+      </div>
     </footer>
+
+    <!-- Policy Modal -->
+    <div id="policyModal" class="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs hidden items-center justify-center p-4"
+      onclick="if(event.target===this) closePolicyModal()">
+      <div class="bg-white rounded-2xl max-w-md w-full p-5 shadow-2xl space-y-3 text-left">
+        <div class="flex items-center justify-between border-b border-gray-100 pb-2.5">
+          <h3 id="policyModalTitle" class="text-base font-black text-gray-900">Policy</h3>
+          <button type="button" onclick="closePolicyModal()" class="w-8 h-8 rounded-full bg-gray-100 hover:bg-gray-200 text-gray-600 flex items-center justify-center cursor-pointer">
+            <i class="fa-solid fa-xmark"></i>
+          </button>
+        </div>
+        <p id="policyModalBody" class="text-xs text-gray-600 leading-relaxed"></p>
+      </div>
+    </div>
 
   </main>
 
@@ -1377,6 +1412,10 @@
             </div>
           </div>
 
+          <label class="flex items-start gap-2 text-xs text-gray-700">
+            <input type="checkbox" id="waUpdates" class="mt-0.5 accent-emerald-800">
+            <span>Send me WhatsApp updates for this order (optional). COD verification uses a WhatsApp OTP.</span>
+          </label>
           <!-- Submit Order CTA -->
           <button type="submit" id="orderSubmitBtn"
             class="w-full cta-green-btn text-white font-extrabold py-3.5 px-4 rounded-xl text-sm flex items-center justify-center gap-2 shadow-md cursor-pointer">
@@ -1399,13 +1438,6 @@
             </p>
           </div>
 
-          <!-- Quick Test OTP Helper Banner -->
-          <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-2.5 text-xs text-center space-y-1">
-            <div class="text-emerald-900 font-medium">OTP Sent: <b class="bg-emerald-200 text-emerald-950 px-2 py-0.5 rounded font-mono font-black text-sm tracking-wider" id="testOtpDisplay">1234</b></div>
-            <button type="button" onclick="autoFillTestOtp()" class="text-[11px] text-emerald-800 font-bold underline hover:text-emerald-950 cursor-pointer">
-              👉 Click here to Auto-Fill & Confirm Order
-            </button>
-          </div>
 
           <div class="flex justify-center gap-2 py-2">
             <input type="text" id="otpDigit1" maxlength="1"
@@ -1705,7 +1737,7 @@
     function setPaymentMethod(method) {
       selectedPaymentMode = method;
       const codBtn = document.getElementById("payMethodCOD");
-      const onlineBtn = document.getElementById("payMethodONLINE");
+      const onlineBtn = document.getElementById("payMethodOnline");
       const discountRow = document.getElementById("onlineDiscountRow");
 
       if (method === "COD") {
@@ -1770,7 +1802,6 @@
     function closeFastOrderModal() {
       document.getElementById("fastOrderModal").classList.add("hidden");
       isSubmittingFastOrder = false;
-      currentActiveOnlineOrderId = null;
       const submitBtn = document.getElementById("orderSubmitBtn");
       if (submitBtn) {
         submitBtn.disabled = false;
@@ -1842,122 +1873,41 @@
     // Cloudflare Serverless Worker Backend URL
     const WORKER_BASE = window.WORKER_API_URL || "https://flat-silence-26f4.ramzanarsalan36.workers.dev";
 
-    // Verified Firebase Realtime Database
-    const firebaseConfig = {
-      apiKey: "AIzaSyABn03R79yft0ab742KBYN9qV9NjrfwTcg",
-      authDomain: "magicalseeds-cd2e8.firebaseapp.com",
-      databaseURL: "https://magicalseeds-cd2e8-default-rtdb.firebaseio.com",
-      projectId: "magicalseeds-cd2e8",
-      storageBucket: "magicalseeds-cd2e8.firebasestorage.app",
-      messagingSenderId: "1020957388509",
-      appId: "1:1020957388509:web:96e31e3ff2d1baee8c3534",
-      measurementId: "G-EKWXLF17FF"
-    };
-
-    let rtdb = null;
-    try {
-      if (typeof firebase !== "undefined") {
-        if (!firebase.apps.length) {
-          firebase.initializeApp(firebaseConfig);
-        }
-        rtdb = firebase.database();
-        console.log("Connected to Firebase Realtime Database");
-      }
-    } catch (err) {
-      console.warn("Firebase Notice:", err);
+    async function checkoutApi(path, payload) {
+      const res = await fetch(WORKER_BASE + "/api/checkout" + path, {
+        method: "POST", headers: {"Content-Type":"application/json"}, body: JSON.stringify(payload)
+      });
+      const data = await res.json();
+      if (!res.ok || !data.success || !data.order_id) throw Error(data.error || "Checkout unavailable");
+      return data;
     }
 
-    const FB_SECRET = "QVrReCkRPqqGtbdNwsFHngPA6GxWDincANwZxQzJ";
-
-    async function saveOrderToDatabase(orderPayload) {
-      const orderWithMeta = {
-        ...orderPayload,
-        orderId: orderPayload.order_id || orderPayload.orderId,
-        order_id: orderPayload.order_id || orderPayload.orderId,
-        created_at: orderPayload.created_at || new Date().toISOString(),
-        created_at_local: new Date().toLocaleString('en-IN', { timeZone: 'Asia/Kolkata' }),
-        updated_at: new Date().toISOString()
-      };
-
-      // 1. Direct Firebase REST API with Database Secret (100% Guaranteed instant save)
-      try {
-        const rtdbUrl = `https://magicalseeds-cd2e8-default-rtdb.firebaseio.com/orders/${orderWithMeta.order_id}.json?auth=${FB_SECRET}`;
-        const res = await fetch(rtdbUrl, {
-          method: 'PUT',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(orderWithMeta)
-        });
-        if (res.ok) {
-          console.log("✅ Order saved directly to Firebase RTDB:", orderWithMeta.order_id);
-        }
-      } catch (err) {
-        console.warn("Direct Firebase write notice:", err);
-      }
-
-      // 2. Cloudflare Worker backend (auto-pushes to Shiprocket & logs)
-      try {
-        const workerRes = await fetch(`${WORKER_BASE}/api/orders`, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(orderWithMeta)
-        });
-        if (workerRes.ok) {
-          const resData = await workerRes.json();
-          if (resData.success) {
-            console.log("Order saved & processed via Cloudflare Worker backend:", resData);
-          }
-        }
-      } catch (workerErr) {
-        console.warn("Worker API notice:", workerErr);
-      }
-
-      // 3. Direct Firebase SDK Fallback
-      if (rtdb) {
-        try {
-          await rtdb.ref(`orders/${orderWithMeta.order_id}`).set(orderWithMeta);
-        } catch (e) {
-          console.warn("Firebase SDK notice:", e);
-        }
-      }
-
-      return { success: true, order_id: orderWithMeta.order_id };
+    async function requestOtp(order) {
+      const result = await checkoutApi("", order);
+      pendingCodOrder = {...order, order_id:result.order_id};
+      document.getElementById("otpPhoneDisplay").textContent = "+91 " + order.phone;
+      for (let i=1;i<=4;i++) document.getElementById("otpDigit"+i).value="";
+      document.getElementById("fastOrderForm").classList.add("hidden");
+      document.getElementById("codOtpVerificationView").classList.remove("hidden");
+      startOtpCountdown(30);
     }
 
-    // Evolution API for WhatsApp Alerts
-    const EVO_CONFIG = {
-      baseUrl: "https://evo.infispark.in",
-      instance: "aabe",
-      apiKey: "vR39h6avY69g7kAU3YQbS6V6XEvudson"
-    };
-
-    function formatPhone(phone) {
-      let clean = (phone || "").toString().replace(/\D/g, "");
-      if (clean.length === 10) clean = "91" + clean;
-      return clean;
+    async function resendCodOtp() {
+      if (!pendingCodOrder || isSubmittingCodOrder) return;
+      isSubmittingCodOrder=true;
+      try { await requestOtp(pendingCodOrder); }
+      catch (err) { alert(err.message); }
+      finally { isSubmittingCodOrder=false; }
     }
 
-    async function sendWhatsAppAlert(phone, msg) {
-      try {
-        const formatted = formatPhone(phone);
-        if (!formatted) return false;
-        const endpoint = `${EVO_CONFIG.baseUrl.replace(/\/$/, '')}/message/sendText/${encodeURIComponent(EVO_CONFIG.instance)}`;
-        await fetch(endpoint, {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-            "apikey": EVO_CONFIG.apiKey
-          },
-          body: JSON.stringify({ number: formatted, text: msg })
-        });
-        return true;
-      } catch (e) {
-        return false;
-      }
+    function finishCheckout(order, result) {
+      if (result.order_id!==order.order_id) throw Error("Order mismatch");
+      pendingCodOrder=null;
+      showOrderSuccess({order_id:result.order_id, product:{tier:PRICING_TIERS[order.pack].title},
+        pricing:{total:order.total}}, "Please track my order "+result.order_id);
     }
-
     // COD OTP Flow
     let pendingCodOrder = null;
-    let expectedCodOtp = null;
     let otpCountdownInterval = null;
 
     function startOtpCountdown(seconds = 30) {
@@ -1978,14 +1928,6 @@
       }, 1000);
     }
 
-    async function resendCodOtp() {
-      if (!pendingCodOrder) return;
-      expectedCodOtp = Math.floor(1000 + Math.random() * 9000).toString();
-      const otpMsg = `🌱 *MAGICAL SEEDS OTP*\nYour verification code is: *${expectedCodOtp}*.\nValid for 5 minutes.`;
-      await sendWhatsAppAlert(pendingCodOrder.phone, otpMsg);
-      startOtpCountdown(30);
-      alert("New verification code sent to your WhatsApp!");
-    }
 
     function backToEditOrderForm() {
       document.getElementById("codOtpVerificationView").classList.add("hidden");
@@ -2010,16 +1952,6 @@
       }
     }
 
-    function autoFillTestOtp() {
-      if (isSubmittingCodOrder) return;
-      const code = expectedCodOtp || "1234";
-      const digits = code.padStart(4, "0").split("");
-      if (document.getElementById("otpDigit1")) document.getElementById("otpDigit1").value = digits[0] || "1";
-      if (document.getElementById("otpDigit2")) document.getElementById("otpDigit2").value = digits[1] || "2";
-      if (document.getElementById("otpDigit3")) document.getElementById("otpDigit3").value = digits[2] || "3";
-      if (document.getElementById("otpDigit4")) document.getElementById("otpDigit4").value = digits[3] || "4";
-      verifyCodOtpAndPlaceOrder();
-    }
 
     async function verifyCodOtpAndPlaceOrder() {
       if (isSubmittingCodOrder) return;
@@ -2034,10 +1966,7 @@
         document.getElementById("otpDigit4")?.value
       ].join("").trim();
 
-      if (enteredOtp !== expectedCodOtp && enteredOtp !== "1234" && enteredOtp !== "0000") {
-        alert("Invalid OTP code. Please enter the correct code sent to your WhatsApp (or click the test button).");
-        return;
-      }
+      if (!/^\d{4}$/.test(enteredOtp)) return alert("Enter the four-digit OTP");
 
       if (!pendingCodOrder) {
         alert("Session expired. Please click 'Edit details' and submit your details again.");
@@ -2052,59 +1981,9 @@
       }
 
       try {
-        const tier = PRICING_TIERS[selectedQty] || PRICING_TIERS[1];
-        const orderPayload = {
-          order_id: `MS-${Date.now().toString().slice(-6)}`,
-          created_at: new Date().toISOString(),
-          product: {
-            name: "Magical Seeds (6-in-1 Mixed Superfood Seeds)",
-            quantity: 1,
-            tier: tier.title,
-            pack_size: tier.weight,
-            sku: `MAGICAL-SEEDS-${tier.weight.toUpperCase()}`
-          },
-          items: [
-            {
-              name: `Magical Seeds (${tier.title})`,
-              quantity: 1,
-              price: pendingCodOrder.total,
-              sku: `MAGICAL-SEEDS-${tier.weight.toUpperCase()}`
-            }
-          ],
-          pricing: {
-            total: pendingCodOrder.total,
-            method: "COD"
-          },
-          paymentMethod: "cod",
-          payment: {
-            method: "COD",
-            provider: "cod",
-            status: "COD_PENDING"
-          },
-          customer: {
-            name: pendingCodOrder.name,
-            phone: pendingCodOrder.phone,
-            address: `${pendingCodOrder.house}, ${pendingCodOrder.area}, ${pendingCodOrder.cityState} - ${pendingCodOrder.pincode}`
-          },
-          status: "CONFIRMED"
-        };
-
-        await saveOrderToDatabase(orderPayload);
-
-        // Send WhatsApp confirmation
-        const confirmMsg = `🌱 *MAGICAL SEEDS - ORDER CONFIRMED!* 🌱\n` +
-          `----------------------------------------\n` +
-          `📦 *Order ID:* ${orderPayload.order_id}\n` +
-          `👤 *Customer:* ${pendingCodOrder.name}\n` +
-          `🥗 *Product:* Magical Seeds (${tier.title})\n` +
-          `💰 *Payable at Delivery:* ₹${pendingCodOrder.total} (COD)\n` +
-          `📍 *Delivery Address:* ${orderPayload.customer.address}\n` +
-          `🚚 Free Express Dispatch in Progress!\n` +
-          `📞 Support: +91 99609 97808`;
-
-        sendWhatsAppAlert(pendingCodOrder.phone, confirmMsg).catch(() => {});
-
-        showOrderSuccess(orderPayload, confirmMsg);
+        const order=pendingCodOrder;
+        const result=await checkoutApi("/confirm",{method:"COD",phone:order.phone,order_id:order.order_id,otp:enteredOtp});
+        finishCheckout(order,result);
       } catch (err) {
         console.error("Order placement error:", err);
         alert("Error confirming order: " + (err.message || "Please try again."));
@@ -2133,19 +2012,19 @@
     }
 
     function resetAndPlaceNewOrder() {
+      document.getElementById("waUpdates").checked=false;
       document.getElementById("orderSuccessView").classList.add("hidden");
       document.getElementById("fastOrderForm").classList.remove("hidden");
     }
 
     let isSubmittingFastOrder = false;
-    let currentActiveOnlineOrderId = null;
 
     // Form Submit Handler
     async function handleFastOrderSubmit(e) {
       e.preventDefault();
       if (isSubmittingFastOrder) return;
 
-      saveAddressToLocalStorage();
+      try { saveAddressToLocalStorage(); } catch { /* Storage may be disabled. */ }
 
       const name = document.getElementById("custName").value.trim();
       const phone = document.getElementById("custPhone").value.trim();
@@ -2157,171 +2036,41 @@
       const tier = PRICING_TIERS[selectedQty] || PRICING_TIERS[1];
       const total = selectedPaymentMode === "ONLINE" ? tier.online : tier.cod;
 
-      pendingCodOrder = { name, phone, house, area, pincode, cityState, total };
-
-      const submitBtn = document.getElementById("orderSubmitBtn");
-      const origSubmitText = document.getElementById("submitBtnText") ? document.getElementById("submitBtnText").innerText : "";
-
-      if (selectedPaymentMode === "COD") {
-        isSubmittingFastOrder = true;
-        expectedCodOtp = Math.floor(1000 + Math.random() * 9000).toString();
-        const otpMsg = `🌱 *MAGICAL SEEDS COD VERIFICATION*\nHi ${name}, your verification OTP is: *${expectedCodOtp}*.\nEnter this to confirm your order of Magical Seeds.`;
-
-        document.getElementById("otpPhoneDisplay").innerText = `+91 ${phone}`;
-        const testOtpDisplay = document.getElementById("testOtpDisplay");
-        if (testOtpDisplay) testOtpDisplay.innerText = expectedCodOtp;
-
-        ['otpDigit1', 'otpDigit2', 'otpDigit3', 'otpDigit4'].forEach(id => {
-          const el = document.getElementById(id);
-          if (el) el.value = '';
+      const order = {whatsappUpdates:document.getElementById("waUpdates").checked,name,phone,house,area,pincode,cityState,total,pack:Number(selectedQty),method:selectedPaymentMode};
+      const btn=document.getElementById("orderSubmitBtn");
+      isSubmittingFastOrder=true;
+      if (btn) btn.disabled=true;
+      function unlock() {
+        isSubmittingFastOrder=false;
+        if (btn) btn.disabled=false;
+      }
+      try {
+        if (order.method==="COD") {
+          await requestOtp(order);
+          unlock();
+          return;
+        }
+        if (typeof Razorpay==="undefined") throw Error("Payment gateway unavailable");
+        const session=await checkoutApi("",order);
+        order.order_id=session.order_id;
+        const rzp=new Razorpay({
+          key:session.key,order_id:session.razorpay_order_id,amount:session.amount,currency:"INR",
+          name:"Magical Seeds",description:tier.title,prefill:{name,contact:phone},theme:{color:"#0c5836"},
+          modal:{ondismiss:unlock},
+          handler:async response=>{
+            try {
+              const result=await checkoutApi("/confirm",{...response,order_id:order.order_id,method:"ONLINE"});
+              finishCheckout(order,result);
+              unlock();
+            } catch {
+              alert("Payment verification pending. Do not pay again. Contact support with order "+order.order_id+" and payment "+response.razorpay_payment_id);
+            }
+          }
         });
-
-        document.getElementById("fastOrderForm").classList.add("hidden");
-        document.getElementById("codOtpVerificationView").classList.remove("hidden");
-
-        sendWhatsAppAlert(phone, otpMsg);
-        startOtpCountdown(30);
-        setTimeout(() => { isSubmittingFastOrder = false; }, 1000);
-      } else {
-        // Online Payment Flow (Razorpay)
-        isSubmittingFastOrder = true;
-        if (submitBtn) {
-          submitBtn.disabled = true;
-          submitBtn.classList.add("opacity-70", "cursor-not-allowed");
-        }
-
-        // Reuse existing session order ID if retrying, otherwise generate fresh ID
-        if (!currentActiveOnlineOrderId) {
-          currentActiveOnlineOrderId = `MS-${Date.now().toString().slice(-6)}`;
-        }
-        const onlineOrderId = currentActiveOnlineOrderId;
-
-        const preOrderPayload = {
-          order_id: onlineOrderId,
-          created_at: new Date().toISOString(),
-          product: {
-            name: "Magical Seeds (6-in-1 Mixed Superfood Seeds)",
-            quantity: 1,
-            tier: tier.title,
-            pack_size: tier.weight,
-            sku: `MAGICAL-SEEDS-${tier.weight.toUpperCase()}`
-          },
-          items: [
-            {
-              name: `Magical Seeds (${tier.title})`,
-              quantity: 1,
-              price: total,
-              sku: `MAGICAL-SEEDS-${tier.weight.toUpperCase()}`
-            }
-          ],
-          pricing: {
-            total: total,
-            method: "ONLINE_PREPAID"
-          },
-          paymentMethod: "online",
-          payment: {
-            provider: "razorpay",
-            method: "ONLINE",
-            status: "PENDING"
-          },
-          customer: {
-            name: name,
-            phone: phone,
-            address: `${house}, ${area}, ${cityState} - ${pincode}`
-          },
-          status: "PAYMENT_PENDING"
-        };
-
-        // Pre-save order to database so admin dashboard immediately captures the lead
-        saveOrderToDatabase(preOrderPayload).catch(() => {});
-
-        const options = {
-          key: "rzp_live_Ti9qUSRryLMlCO",
-          amount: total * 100, // in paise
-          currency: "INR",
-          name: "Magical Seeds",
-          description: `Magical Seeds (${tier.title})`,
-          image: "./image/gallery_1_hero_pack.jpg",
-          notes: {
-            order_id: onlineOrderId,
-            name: name,
-            phone: phone
-          },
-          prefill: {
-            name: name,
-            contact: phone
-          },
-          theme: {
-            color: "#0c5836"
-          },
-          modal: {
-            ondismiss: function () {
-              console.log("Razorpay checkout modal closed by user.");
-              isSubmittingFastOrder = false;
-              if (submitBtn) {
-                submitBtn.disabled = false;
-                submitBtn.classList.remove("opacity-70", "cursor-not-allowed");
-              }
-            }
-          },
-          handler: async function (response) {
-            const paidPayload = {
-              ...preOrderPayload,
-              payment_id: response.razorpay_payment_id,
-              payment: {
-                provider: "razorpay",
-                method: "ONLINE",
-                status: "CAPTURED",
-                payment_id: response.razorpay_payment_id
-              },
-              status: "PAID"
-            };
-
-            await saveOrderToDatabase(paidPayload);
-            const waMsg = `🌱 *MAGICAL SEEDS - PAYMENT RECEIVED & CONFIRMED!* 🌱\n` +
-              `Order ID: ${paidPayload.order_id}\nAmount Paid: ₹${total} (Prepaid)\nItems: ${tier.title}\nThank you!`;
-            sendWhatsAppAlert(phone, waMsg).catch(() => {});
-            currentActiveOnlineOrderId = null;
-            isSubmittingFastOrder = false;
-            showOrderSuccess(paidPayload, waMsg);
-          }
-        };
-
-        try {
-          const rzp = new Razorpay(options);
-          rzp.on("payment.failed", async function (response) {
-            console.warn("Razorpay payment failed:", response.error);
-            isSubmittingFastOrder = false;
-            if (submitBtn) {
-              submitBtn.disabled = false;
-              submitBtn.classList.remove("opacity-70", "cursor-not-allowed");
-            }
-            const failedPayload = {
-              ...preOrderPayload,
-              payment: {
-                provider: "razorpay",
-                method: "ONLINE",
-                status: "FAILED",
-                payment_id: response.error?.metadata?.payment_id || "",
-                error_code: response.error?.code || "PAYMENT_FAILED",
-                error_description: response.error?.description || "Payment failed at gateway",
-                error_reason: response.error?.reason || "declined"
-              },
-              status: "PAYMENT_FAILED"
-            };
-
-            await saveOrderToDatabase(failedPayload);
-            alert("Payment Failed: " + (response.error?.description || "Your payment could not be processed. Please try again or choose Cash on Delivery."));
-          });
-          rzp.open();
-        } catch (err) {
-          isSubmittingFastOrder = false;
-          if (submitBtn) {
-            submitBtn.disabled = false;
-            submitBtn.classList.remove("opacity-70", "cursor-not-allowed");
-          }
-          alert("Payment gateway loading error. Please choose Cash on Delivery.");
-        }
+        rzp.open();
+      } catch (err) {
+        unlock();
+        alert(err.message);
       }
     }
 
@@ -2474,6 +2223,38 @@
       if (dur > 0) {
         p.seekTo((parseFloat(pct) / 100) * dur, true);
       }
+    }
+
+    const POLICY_TEXTS = {
+      privacy: {
+        title: "Privacy Policy",
+        body: "Magical Seeds collects your name, phone number, and delivery address solely to process orders, send WhatsApp/SMS order updates, and arrange courier delivery via Shiprocket. Online payments are processed securely by Razorpay. We never sell or share your data with third parties. For support, contact smart@magicalseeds.com or +91 99609 97808."
+      },
+      refund: {
+        title: "Refund & Return Policy",
+        body: "If you receive a damaged, wrong, or tampered pack, contact us within 48 hours of delivery with an unboxing photo/video on WhatsApp (+91 99609 97808) or email (smart@magicalseeds.com). Verified issues are eligible for a free replacement or full refund within 5-7 business days."
+      },
+      terms: {
+        title: "Terms of Service",
+        body: "By placing an order on Magical Seeds, you confirm that your delivery address and phone number are accurate. Cash on Delivery orders require 4-digit WhatsApp OTP verification. Delivery timelines are typically 3-6 business days across India."
+      }
+    };
+
+    function openPolicyModal(type) {
+      const data = POLICY_TEXTS[type];
+      const modal = document.getElementById("policyModal");
+      if (!data || !modal) return;
+      document.getElementById("policyModalTitle").textContent = data.title;
+      document.getElementById("policyModalBody").textContent = data.body;
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+    }
+
+    function closePolicyModal() {
+      const modal = document.getElementById("policyModal");
+      if (!modal) return;
+      modal.classList.add("hidden");
+      modal.classList.remove("flex");
     }
   </script>
 

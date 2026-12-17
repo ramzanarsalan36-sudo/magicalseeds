@@ -1,91 +1,41 @@
-# 🌱 Magical Seeds — Superfood Store & Cloudflare Worker Backend
+# Magical Seeds checkout
 
-A high-converting, mobile-first e-commerce application for **Magical Seeds (6-in-1 Mixed Superfood Seeds)**, backed by **Firebase Realtime Database**, **Shiprocket Logistics Auto-Push**, and **Razorpay & Cashfree Multi-Gateway Support** with a fast **Cloudflare Worker** serverless backend.
+The storefront and dashboard use the standalone Worker at https://flat-silence-26f4.ramzanarsalan36.workers.dev. Keep worker.js private and outside the published static assets. It is intentionally ignored by Git. Keep a private backup with checkout.test.mjs.
 
----
+## Single-file deployment
 
-## ⚡ Architecture & Overview
+Use the private Worker copy outside this repository. Fill the three blank fields in SETUP directly in the Cloudflare editor. Use a newly issued Firebase database secret, an Evolution key for arsalan, and a matching new Razorpay webhook secret. Copy SHIPROCKET_WEBHOOK_TOKEN to the Shiprocket webhook x-api-key. No environment file is needed. Treat Worker editor access and version history as sensitive. The workspace worker.js is a template with empty secrets.
 
-The store uses a serverless decoupled architecture:
-- **Storefront**: Mobile-first single-page web app ([index.html](file:///c:/Users/smart/OneDrive/Desktop/web%20project/magical.seeds/index.html)) with Cash on Delivery (COD) OTP verification & Online payments
-- **Admin Dashboard**: Operational dashboard ([admin.html](file:///c:/Users/smart/OneDrive/Desktop/web%20project/magical.seeds/admin.html)) for tracking, order management, and WhatsApp updates
-- **Serverless Backend**: Cloudflare Worker ([worker.js](file:///c:/Users/smart/OneDrive/Desktop/web%20project/magical.seeds/worker.js)) handling REST APIs, payment webhooks, database sync, and logistics automation
-- **Database**: Firebase Realtime Database (`magicalseeds-cd2e8`)
-- **Customer Helpline**: `+91 99609 97808`
+Firebase rules block all client database access. Firebase Auth still signs in admins and the Worker verifies their UID. Publish only after the Worker has a privileged database credential. Never upload the Worker or credentials as Pages assets.
 
-> 🔒 **Security Notice:** All private API secrets, gateway webhook signatures, and logistics credentials are kept securely in private `worker.js` / Cloudflare Worker Secrets and are excluded from public Git tracking.
+## Release checklist
 
----
+1. Pause checkout during migration. Reconcile older pending Razorpay payments separately. The new Worker requires its own gateway order mapping. Review past Firebase access and orders because the old HTML exposed credentials.
+2. Revoke exposed Firebase database and Evolution keys. Rotate shared Worker credentials, including the Razorpay webhook secret, API secret and Shiprocket password. Invalidate old shipping tokens and clear settings/shiprocketToken. Do not put secrets in HTML, Git or chat.
+3. Publish database.rules.json to Firebase Realtime Database. Confirm the existing admin UID and Firebase Auth account. Only that account can use the dashboard.
+4. Fill SETUP or configure the optional bindings below, deploy worker.js to the existing Worker and publish index.html, admin.html and image/ together on the storefront. The old Worker cannot serve the new checkout.
+5. Test with a staging database, test Razorpay keys and shipping auto-push off. Confirm payment capture, webhook delivery, admin login, COD delivery and shipping before reopening. Review paid orders without shipment IDs before attempting manual booking.
 
-## 🚀 Cloudflare Worker Deployment (Quick Edit)
+## Optional Cloudflare bindings
 
-1. Go to [Cloudflare Dashboard](https://dash.cloudflare.com/) → **Workers & Pages**.
-2. Click **Create Application** → **Create Worker** (e.g., name it `magical-seeds`).
-3. Click **Deploy**.
-4. In the worker page, click **Edit code** (Quick Edit).
-5. Copy the entire contents of [`worker.js`](file:///c:/Users/smart/OneDrive/Desktop/web%20project/magical.seeds/worker.js), paste it into the editor, and review the `CONFIG` object at the top.
-6. Click **Save and Deploy**.
+- FIREBASE_DATABASE_SECRET and FIREBASE_WEB_API_KEY for the same Firebase project as admin.html. FIREBASE_DATABASE_URL overrides the default database.
+- PAYMENT_GATEWAY=razorpay, RAZORPAY_KEY_ID, RAZORPAY_KEY_SECRET and RAZORPAY_WEBHOOK_SECRET. Use the same new webhook secret in Razorpay with payment.captured and order.paid at https://flat-silence-26f4.ramzanarsalan36.workers.dev/api/webhooks/razorpay
+- EVO_ENABLED=true, EVO_API_KEY, EVO_BASE_URL and EVO_INSTANCE for WhatsApp COD codes.
+- SHIPROCKET_EMAIL, SHIPROCKET_PASSWORD and SHIPROCKET_WEBHOOK_TOKEN. Configure x-api-key on /api/webhooks/shiprocket. Set SHIPROCKET_AUTO_PUSH_ON_PAID and SHIPROCKET_AUTO_PUSH_ON_CONFIRMED_COD to false in staging. Both default to true.
+- Use Cloudflare encrypted secrets for private values. Avoid storing request bodies or credential-bearing URLs in logs.
 
-*(Optional)* You can also set any credential as an Environment Variable under **Settings** → **Variables and Secrets** in the Cloudflare Dashboard.
+## Local verification
 
----
+Run node checkout.test.mjs with Node 24. All external services are mocked. Static HTML alone points to the remote Worker. Use a staging endpoint via window.WORKER_API_URL for interactive tests.
 
-## 🔔 Webhook Configuration
+## API changes
 
-### 1. Razorpay Webhooks
-In your [Razorpay Dashboard](https://dashboard.razorpay.com/) under **Settings** → **Webhooks**:
-- **Webhook URL**:
-  ```
-  https://flat-silence-26f4.ramzanarsalan36.workers.dev/api/webhooks/razorpay
-  ```
-- **Secret**: Enter the custom webhook secret configured in your `worker.js` / Cloudflare environment variable.
-- **Active Events**:
-  - `payment.captured`
-  - `payment.authorized`
-  - `payment.failed`
-  - `order.paid`
+POST /api/checkout starts COD verification or creates a Razorpay order. POST /api/checkout/confirm verifies the OTP or payment. The public order write and payment creation routes are retired. Cashfree is inactive. Tracking requires POST /api/track-order with the new order ID and phone. Shipment documents and admin routes require a Firebase ID token.
 
-### 2. Shiprocket Logistics Webhooks
-In your [Shiprocket Dashboard](https://app.shiprocket.in/) under **Settings** → **API** → **Webhooks**:
-- **Webhook URL**:
-  ```
-  https://flat-silence-26f4.ramzanarsalan36.workers.dev/api/webhooks/shiprocket
-  ```
-- **Events**: Order Status Updates, Tracking Updates (In Transit, Out For Delivery, Delivered, Cancelled).
+## WhatsApp activation
 
----
-
-## 📂 Repository Structure
-
-```
-magical.seeds/
-├── index.html              # Customer storefront & responsive checkout (Razorpay + Cashfree + COD OTP)
-├── admin.html              # Admin dashboard for orders, tracking, statuses, and Shiprocket sync
-├── worker.js               # Cloudflare Worker serverless backend (APIs, RTDB REST, Gateways, Shiprocket)
-├── database.rules.json     # Firebase Realtime Database security rules
-├── README.md               # Setup & webhook configuration guide
-└── image/                  # Product image gallery & lifestyle banners
-```
-
----
-
-## 🛠️ API Endpoints in `worker.js`
-
-| Method | Endpoint | Description |
-|---|---|---|
-| `GET` | `/api/health` | Service health & active gateway status |
-| `GET` | `/api/config` | Public store configuration & gateway public keys |
-| `POST` | `/api/orders` | Create or update customer order |
-| `POST` | `/api/payment/create` | Initiate Razorpay or Cashfree payment session |
-| `POST` | `/api/webhooks/razorpay` | Razorpay webhook (Captures payment, auto-pushes to Shiprocket, WhatsApp alert) |
-| `POST` | `/api/webhooks/shiprocket` | Shiprocket tracking updates |
-| `GET` | `/api/admin/orders` | Fetch orders list with real-time statistics (Revenue, Delivered, Counts) |
-| `POST` | `/api/admin/orders/:id/toggle-delivered` | 1-Click set or revert delivered status |
-| `POST` | `/api/admin/orders/:id/move-to-shiprocket` | Book shipment directly on Shiprocket |
-| `POST` | `/api/admin/orders/:id/change-product` | Update SKU, Quantity, Pricing, or Shipping fees |
-| `POST` | `/api/admin/orders/:id/cancel` | Cancel order and void Shiprocket shipment |
-| `DELETE`| `/api/admin/orders/:id` | Permanently delete order from Firebase |
-| `GET` | `/api/admin/whatsapp/templates` | Fetch custom WhatsApp message templates |
-| `POST` | `/api/admin/whatsapp/templates` | Save customized WhatsApp templates |
-| `GET` | `/api/shipments/:id/label` | Download/Redirect to Shiprocket shipping label |
-| `GET` | `/api/shipments/:id/invoice` | Download/Redirect to Shiprocket tax invoice |
+1. In Evolution Manager confirm the linked WhatsApp number and connected instance. Copy its **instance name** from Manager. The dashboard URL contains an ID, which may differ from the name. Replace the shared credential with a fresh instance key. Keep the key out of chat.
+2. Set Worker variables EVO_BASE_URL=https://evo.infispark.in, EVO_INSTANCE to that name and EVO_ENABLED=true. Store EVO_API_KEY as an encrypted secret. The Worker only allows this HTTPS host. Follow the release checklist above for Firebase, payments and shipping.
+3. Deploy worker.js separately from the static storefront. Open admin.html and select Check WhatsApp. It requests connection state without sending a message. A connected session does not guarantee delivery.
+4. In staging use an owned test number. With updates unchecked verify only the COD OTP arrives. With updates checked verify one confirmation after OTP or captured payment, then one message per shipping stage. Confirm with the handset. Test cancellations separately. Existing orders without consent do not trigger updates.
+5. Review Firebase whatsappEvents/<order ID>/<event>. ACCEPTED means the provider returned a message ID. REVIEW or a stuck SENDING requires manual verification in Evolution before any resend. Automatic retries are disabled to avoid duplicates. OTP delivery is separate. Expired OTP records and rate buckets should be cleaned up periodically.
