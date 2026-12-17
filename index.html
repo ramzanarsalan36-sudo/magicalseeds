@@ -1450,10 +1450,6 @@
             </div>
           </div>
 
-          <label class="flex items-start gap-2 text-xs text-gray-700">
-            <input type="checkbox" id="waUpdates" class="mt-0.5 accent-emerald-800">
-            <span>Send me WhatsApp updates for this order (optional). COD verification uses a WhatsApp OTP.</span>
-          </label>
           <!-- Submit Order CTA -->
           <button type="submit" id="orderSubmitBtn"
             class="w-full cta-green-btn text-white font-extrabold py-3.5 px-4 rounded-xl text-sm flex items-center justify-center gap-2 shadow-md cursor-pointer">
@@ -2003,7 +1999,6 @@
     }
 
     function resetAndPlaceNewOrder() {
-      document.getElementById("waUpdates").checked=false;
       document.getElementById("orderSuccessView").classList.add("hidden");
       document.getElementById("fastOrderForm").classList.remove("hidden");
     }
@@ -2028,7 +2023,7 @@
       const tier = PRICING_TIERS[selectedQty] || PRICING_TIERS[1];
       const total = selectedPaymentMode === "ONLINE" ? tier.online : tier.cod;
 
-      const order = {whatsappUpdates:document.getElementById("waUpdates").checked,name,phone,house,area,pincode,cityState,total,pack:Number(selectedQty),method:selectedPaymentMode};
+      const order = {whatsappUpdates:true,name,phone,house,area,pincode,cityState,total,pack:Number(selectedQty),method:selectedPaymentMode};
       const btn=document.getElementById("orderSubmitBtn");
       isSubmittingFastOrder=true;
       if (btn) btn.disabled=true;

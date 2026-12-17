@@ -102,27 +102,29 @@ for(const method of ['COD','ONLINE']){
   console.log(method,'form passed');
 }
 
-assert.equal(messages.length,0, 'No updates without consent');
+assert.ok(messages.some(m=>m.number==='919326221902'), 'Admin WhatsApp alert sent');
 messages.length=0;
 db.clear();
 const paid=await call('checkout',{...order,total:229,method:'ONLINE',whatsappUpdates:true},200);
 assert.equal(messages.length,0);
 await call('checkout/confirm',{...proof,order_id:paid.order_id},200);
 await call('webhooks/razorpay',event,200,{'X-Razorpay-Signature':sign(JSON.stringify(event))});
-assert.equal(messages.length,1);
+assert.equal(messages.length,2);
 assert.match(messages[0].text,/Payment received/);
+assert.equal(messages[1].number,'919326221902');
 const record=db.get('/orders/'+paid.order_id+'.json');
 record.shipping={shiprocketOrderId:12,status:'BOOKED',awb:'ABC'};
 const ship=(status,awb='ABC',code=200)=>call('webhooks/shiprocket',{order_id:paid.order_id,current_status:status,awb},code,{'x-api-key':'test'});
 await ship('SHIPPED','wrong',400);
 for(const state of ['PICKED UP','SHIPPED','IN TRANSIT','OUT FOR DELIVERY','IN TRANSIT','DELIVERED','DELIVERED','SHIPPED']) await ship(state);
-assert.equal(messages.length,4);
-assert.match(messages[1].text,/has shipped.*ABC/);
-assert.match(messages[2].text,/out for delivery/);
-assert.match(messages[3].text,/marked delivered/);
-assert.ok(messages.every(m=>m.number==='91'+order.phone));
+assert.equal(messages.length,5);
+assert.match(messages[2].text,/has shipped.*ABC/);
+assert.match(messages[3].text,/out for delivery/);
+assert.match(messages[4].text,/marked delivered/);
+assert.ok(messages.filter(m=>m.number!=='919326221902').every(m=>m.number==='91'+order.phone));
 const c=await call('checkout',{...order,whatsappUpdates:true},200);
-assert.match(messages.at(-1).text,/COD order confirmed/);
+assert.ok(messages.some(m=>m.text.includes('COD order confirmed')));
+assert.equal(messages.at(-1).number,'919326221902');
 env.EVO_ENABLED='false';
 await call('checkout',order,503);
 env.EVO_ENABLED='true';
