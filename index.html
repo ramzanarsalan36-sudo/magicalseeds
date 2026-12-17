@@ -295,11 +295,14 @@
     </div>
   </div>
 
-  <!-- Main Content Container (Mobile-First Frame) -->
-  <main class="w-full max-w-md sm:max-w-lg mx-auto px-3 sm:px-4 pt-2 space-y-3">
+  <!-- Main Content Container (Mobile-First + Wide Desktop Grid) -->
+  <main class="w-full max-w-md sm:max-w-lg lg:max-w-6xl mx-auto px-3 sm:px-4 lg:px-8 pt-2 lg:pt-6 space-y-3 lg:space-y-8">
 
-    <!-- Section 1: Hero Section (Open, Clean, Not Boxed in a Card) -->
-    <section class="space-y-3">
+    <!-- Section 1: Hero Section (2-Column Split on Desktop, Single-Column on Mobile) -->
+    <section class="space-y-3 lg:grid lg:grid-cols-12 lg:gap-8 lg:items-start lg:space-y-0">
+
+      <!-- Left Column (Desktop): Gallery + 6 Power Seeds Strip -->
+      <div class="space-y-3 lg:col-span-6 lg:sticky lg:top-12">
 
       <!-- Hero Product Image Display & Native Touch Snap Carousel -->
       <div class="relative w-full rounded-2xl overflow-hidden bg-white shadow-xs group select-none">
@@ -582,6 +585,10 @@
           </div>
         </div>
       </div>
+      </div>
+
+      <!-- Right Column (Desktop): Product Info + Trust Bar + Desktop Buy Box -->
+      <div class="space-y-3 lg:col-span-6 lg:space-y-4">
 
       <!-- Main Product Hero Heading (Highly Attractive Luxury Presentation) -->
       <div
@@ -721,6 +728,37 @@
         </div>
       </div>
 
+      <!-- Desktop Inline Buy Box (Hidden on Mobile where Sticky Bottom Bar handles it) -->
+      <div class="hidden lg:flex flex-col gap-3 bg-white rounded-2xl p-4 border border-emerald-200/90 shadow-sm">
+        <div class="flex items-center justify-between">
+          <div>
+            <div class="flex items-center gap-2">
+              <span class="text-3xl font-black text-[#0c5836] tracking-tight">₹229</span>
+              <span class="text-sm line-through text-gray-400 font-semibold">₹499</span>
+              <span class="text-[11px] font-black text-amber-950 bg-amber-300 px-2 py-0.5 rounded-md uppercase">54% OFF</span>
+            </div>
+            <p class="text-xs text-emerald-700 font-bold mt-0.5">Free Express Delivery • Cash on Delivery Available</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <a href="#shortsVideoSection" class="px-3 py-1.5 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-900 text-xs font-bold border border-emerald-200 transition-colors">Why to Use?</a>
+            <a href="#shortsVideoSection" class="px-3 py-1.5 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-950 text-xs font-bold border border-amber-200 transition-colors">How to Use?</a>
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <button onclick="openFastOrderModalWith('COD')"
+            class="py-3 px-4 rounded-xl bg-gray-50 hover:bg-gray-100 text-gray-900 border border-gray-300 font-black text-sm flex items-center justify-center gap-2 active:scale-95 transition-all cursor-pointer">
+            <i class="fa-solid fa-truck text-emerald-700"></i>
+            <span>Order COD • ₹249</span>
+          </button>
+          <button onclick="openFastOrderModalWith('ONLINE')"
+            class="py-3 px-4 rounded-xl cta-green-btn text-white shadow-md font-black text-sm flex items-center justify-center gap-2 active:scale-95 transition-all cursor-pointer">
+            <i class="fa-solid fa-bolt text-amber-300"></i>
+            <span>Pay Online • ₹229 (Save ₹20)</span>
+          </button>
+        </div>
+      </div>
+
+      </div>
     </section>
 
 
@@ -824,10 +862,10 @@
         </span>
       </div>
 
-      <!-- Horizontal Swipeable Row (9:16 Custom Thumbnails + Custom Seekbar + Loader, No YT Controls) -->
-      <div class="flex gap-3.5 overflow-x-auto snap-x snap-mandatory no-scrollbar py-2 px-1">
+      <!-- Horizontal Swipeable Row on Mobile / 3-Column Grid on Desktop -->
+      <div class="flex gap-3.5 overflow-x-auto snap-x snap-mandatory no-scrollbar py-2 px-1 lg:grid lg:grid-cols-3 lg:gap-5 lg:overflow-visible lg:px-0">
         <!-- Short 1 -->
-        <div class="glow-video-frame w-[74%] sm:w-[62%] shrink-0 snap-center rounded-2xl">
+        <div class="glow-video-frame w-[74%] sm:w-[62%] lg:w-full shrink-0 snap-center rounded-2xl">
           <div class="relative aspect-[9/16] rounded-[13px] overflow-hidden bg-black select-none">
             <div class="absolute inset-x-0 -top-[78px] h-[calc(100%+156px)] pointer-events-none">
               <div id="ytShort0" class="w-full h-full"></div>
@@ -851,7 +889,7 @@
         </div>
 
         <!-- Short 2 -->
-        <div class="glow-video-frame w-[74%] sm:w-[62%] shrink-0 snap-center rounded-2xl">
+        <div class="glow-video-frame w-[74%] sm:w-[62%] lg:w-full shrink-0 snap-center rounded-2xl">
           <div class="relative aspect-[9/16] rounded-[13px] overflow-hidden bg-black select-none">
             <div class="absolute inset-x-0 -top-[78px] h-[calc(100%+156px)] pointer-events-none">
               <div id="ytShort1" class="w-full h-full"></div>
@@ -875,7 +913,7 @@
         </div>
 
         <!-- Short 3 (Last Short) -->
-        <div class="glow-video-frame w-[74%] sm:w-[62%] shrink-0 snap-center rounded-2xl">
+        <div class="glow-video-frame w-[74%] sm:w-[62%] lg:w-full shrink-0 snap-center rounded-2xl">
           <div class="relative aspect-[9/16] rounded-[13px] overflow-hidden bg-black select-none">
             <div class="absolute inset-x-0 -top-[78px] h-[calc(100%+156px)] pointer-events-none">
               <div id="ytShort2" class="w-full h-full"></div>
@@ -900,7 +938,7 @@
       </div>
 
       <!-- 4th YouTube Video (Original 16:9 Ratio & Original Thumbnail + Custom Seekbar + Loader, No YT Controls) -->
-      <div class="glow-video-frame rounded-2xl">
+      <div class="glow-video-frame rounded-2xl lg:max-w-3xl lg:mx-auto">
         <div class="relative aspect-video w-full rounded-[13px] overflow-hidden bg-black select-none">
           <div class="absolute inset-x-0 -top-[70px] h-[calc(100%+140px)] pointer-events-none">
             <div id="ytShort3" class="w-full h-full"></div>
@@ -972,7 +1010,7 @@
         <p class="text-gray-500 text-xs font-medium">Crafted with care to preserve maximum enzymes and freshness</p>
       </div>
 
-      <div class="space-y-2 pt-1 text-xs">
+      <div class="space-y-2 pt-1 text-xs lg:grid lg:grid-cols-3 lg:gap-4 lg:space-y-0">
         <div class="flex items-start gap-2.5 p-3 rounded-2xl bg-emerald-50/50 border border-emerald-100/60">
           <i class="fa-solid fa-circle-check text-emerald-600 text-base mt-0.5"></i>
           <div>
@@ -1020,7 +1058,7 @@
       </div>
 
       <!-- Review Cards -->
-      <div class="space-y-3 pt-2">
+      <div class="space-y-3 pt-2 lg:grid lg:grid-cols-2 lg:gap-4 lg:space-y-0">
         <!-- Review 1 -->
         <div class="border border-gray-100 bg-[#fbfdfc] rounded-2xl p-3.5 space-y-2">
           <div class="flex items-center justify-between">
@@ -1075,7 +1113,7 @@
     <!-- Section 7: FAQs Accordion -->
     <section class="space-y-3 pt-3 border-t border-gray-100">
       <h2 class="text-xl sm:text-2xl font-black text-gray-900 tracking-tight">Frequently Asked Questions</h2>
-      <div class="space-y-2 pt-1 text-xs">
+      <div class="space-y-2 pt-1 text-xs lg:grid lg:grid-cols-3 lg:gap-4 lg:space-y-0">
 
         <details class="group border border-gray-100 rounded-2xl p-3 bg-gray-50/50">
           <summary class="font-bold text-gray-900 cursor-pointer flex justify-between items-center list-none">
@@ -1152,9 +1190,9 @@
   </main>
 
 
-  <!-- Sticky Bottom Bar for Mobile (Thicker Strip with Enhanced Presence + Why/How Quick Jumps) -->
+  <!-- Sticky Bottom Bar for Mobile (Hidden on Desktop where Hero Buy Box handles it) -->
   <div
-    class="fixed bottom-0 left-0 right-0 z-40 bg-white/95 backdrop-blur-md border-t border-gray-200 pt-2 pb-3 sm:pb-3.5 px-3.5 sm:px-4 shadow-[0_-8px_30px_rgba(0,0,0,0.12)]">
+    class="fixed bottom-0 left-0 right-0 z-40 bg-white/95 backdrop-blur-md border-t border-gray-200 pt-2 pb-3 sm:pb-3.5 px-3.5 sm:px-4 shadow-[0_-8px_30px_rgba(0,0,0,0.12)] lg:hidden">
     <div class="max-w-md sm:max-w-lg mx-auto space-y-2">
       <!-- Quick Jump Pills: Highlighted Why & How to Use Buttons -->
       <div class="flex items-center gap-2">
