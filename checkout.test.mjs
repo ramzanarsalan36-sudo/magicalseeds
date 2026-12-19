@@ -52,7 +52,16 @@ await call('webhooks/shiprocket',{},401);
 await call('checkout',{...order,total:1},400);
 const cod=await call('checkout',order,200);
 await call('checkout',order,429);
+assert.ok(!db.has('/orders/'+cod.order_id+'.json'));
+const verify={method:'COD',phone:order.phone,order_id:cod.order_id,otp};
+assert.match(otp,/^[0-9]{4}$/);
+assert.ok(!JSON.stringify(cod).includes('"otp":'));
+await call('checkout/confirm',{...verify,otp:otp==='1234'?'2345':'1234'},400);
+assert.ok(!db.has('/orders/'+cod.order_id+'.json'));
+await call('checkout/confirm',verify,200);
+await call('checkout/confirm',verify,400);
 assert.equal(db.get('/orders/'+cod.order_id+'.json').status,'CONFIRMED');
+assert.ok(!messages.some(m=>m.text.includes('COD order confirmed')));
 const online=await call('checkout',{...order,total:229,method:'ONLINE'},200);
 const sign=s=>createHmac('sha256','test').update(s).digest('hex');
 const proof={order_id:online.order_id,razorpay_payment_id:payment.id,razorpay_order_id:payment.order_id,razorpay_signature:sign('order_test|pay_test')};
@@ -87,13 +96,17 @@ for(const method of ['COD','ONLINE']){
   }
   let gateway;
   const ctx={document,WORKER_BASE:'https://example.org',selectedPaymentMode:method,selectedQty:1,
-    PRICING_TIERS:{1:{title:'250g',cod:249,online:229}},saveAddressToLocalStorage(){},
+    PRICING_TIERS:{1:{title:'250g',cod:249,online:229}},updateCalculatedPrices(){},saveAddressToLocalStorage(){},
     setInterval(){},clearInterval(){},setTimeout(){},alert:assert.fail,
     Razorpay:class {constructor(options){gateway=options} open(){}},
     fetch:(url,opts)=>worker.fetch(new Request(url,opts),env)};
   runInNewContext(html.slice(html.indexOf('async function checkoutApi'),html.indexOf('// CUSTOM VIDEO PLAYER')),ctx);
   await ctx.handleFastOrderSubmit({preventDefault(){}});
-  if(method!=='COD'){
+  if(method==='COD'){
+    assert.ok(!els.successOrderId);
+    els.codCode.value=otp;
+    await ctx.verifyCodOtpAndPlaceOrder();
+  }else{
     assert.equal(gateway.order_id,payment.order_id);
     await gateway.handler(proof);
   }
@@ -123,6 +136,7 @@ assert.match(messages[3].text,/out for delivery/);
 assert.match(messages[4].text,/marked delivered/);
 assert.ok(messages.filter(m=>m.number!=='919326221902').every(m=>m.number==='91'+order.phone));
 const c=await call('checkout',{...order,whatsappUpdates:true},200);
+await call('checkout/confirm',{...verify,order_id:c.order_id,otp},200);
 assert.ok(messages.some(m=>m.text.includes('COD order confirmed')));
 assert.equal(messages.at(-1).number,'919326221902');
 env.EVO_ENABLED='false';
@@ -137,3 +151,14 @@ assert.equal(messages.length,before);
 await call('admin/orders/'+c.order_id+'/cancel',{},200,admin);
 assert.match(messages.at(-1).text,/cancelled/);
 console.log(count,'total mock API checks passed including WhatsApp consent and duplicate events');
+
+for (const expired of [true,false]) {
+  db.clear();
+  const session=await call('checkout',order,200);
+  const body={...verify,order_id:session.order_id,otp};
+  if(expired) db.get('/checkoutOtp/'+order.phone+'.json').expires=0;
+  else for(let i=0;i<5;i++) await call('checkout/confirm',{...body,otp:'bad'},400);
+  await call('checkout/confirm',body,400);
+  assert.ok(!db.has('/orders/'+session.order_id+'.json'));
+}
+console.log(count,'checks including OTP expiry and attempt limits');

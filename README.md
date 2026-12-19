@@ -2,9 +2,11 @@
 
 The storefront and dashboard use the standalone Worker at https://flat-silence-26f4.ramzanarsalan36.workers.dev. Keep worker.js private and outside the published static assets. It is intentionally ignored by Git. Keep a private backup with checkout.test.mjs.
 
-## Single-file deployment
+## Local preview and deployment
 
-Use the private Worker copy outside this repository. Fill the three blank fields in SETUP directly in the Cloudflare editor. Use a newly issued Firebase database secret, an Evolution key for arsalan, and a matching new Razorpay webhook secret. Copy SHIPROCKET_WEBHOOK_TOKEN to the Shiprocket webhook x-api-key. No environment file is needed. Treat Worker editor access and version history as sensitive. The workspace worker.js is a template with empty secrets.
+Use Node 24 with the private worker.js and an ignored .env.seeds.json containing staging bindings. Run `node checkout.test.mjs` for isolated tests or `node local.cjs` for the preview at http://127.0.0.1:8093/. The preview calls the services configured in that file. Keep both private files out of static hosting.
+
+Rebuild styles after changing utility classes with `npx tailwindcss@3.4.17 -c tailwind.config.cjs -o styles.css --minify`.
 
 Firebase rules block all client database access. Firebase Auth still signs in admins and the Worker verifies their UID. Publish only after the Worker has a privileged database credential. Never upload the Worker or credentials as Pages assets.
 
@@ -13,10 +15,10 @@ Firebase rules block all client database access. Firebase Auth still signs in ad
 1. Pause checkout during migration. Reconcile older pending Razorpay payments separately. The new Worker requires its own gateway order mapping. Review past Firebase access and orders because the old HTML exposed credentials.
 2. Revoke exposed Firebase database and Evolution keys. Rotate shared Worker credentials, including the Razorpay webhook secret, API secret and Shiprocket password. Invalidate old shipping tokens and clear settings/shiprocketToken. Do not put secrets in HTML, Git or chat.
 3. Publish database.rules.json to Firebase Realtime Database. Confirm the existing admin UID and Firebase Auth account. Only that account can use the dashboard.
-4. Fill SETUP or configure the optional bindings below, deploy worker.js to the existing Worker and publish index.html, admin.html and image/ together on the storefront. The old Worker cannot serve the new checkout.
+4. Configure the bindings below, deploy worker.js to the existing Worker and verify COD returns otp_required before confirmation, then publish index.html, admin.html, styles.css and image/ together on the storefront. The old Worker cannot serve the new checkout.
 5. Test with a staging database, test Razorpay keys and shipping auto-push off. Confirm payment capture, webhook delivery, admin login, COD delivery and shipping before reopening. Review paid orders without shipment IDs before attempting manual booking.
 
-## Optional Cloudflare bindings
+## Cloudflare bindings
 
 - FIREBASE_DATABASE_SECRET and FIREBASE_WEB_API_KEY for the same Firebase project as admin.html. FIREBASE_DATABASE_URL overrides the default database.
 - PAYMENT_GATEWAY=razorpay, RAZORPAY_KEY_ID, RAZORPAY_KEY_SECRET and RAZORPAY_WEBHOOK_SECRET. Use the same new webhook secret in Razorpay with payment.captured and order.paid at https://flat-silence-26f4.ramzanarsalan36.workers.dev/api/webhooks/razorpay

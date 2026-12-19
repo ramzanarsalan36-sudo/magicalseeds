@@ -44,41 +44,23 @@
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"
     crossorigin="anonymous" referrerpolicy="no-referrer" />
 
-  <!-- Tailwind CSS CDN -->
-  <script src="https://cdn.tailwindcss.com"></script>
-  <!-- Cashfree Checkout SDK v3 & Razorpay Checkout SDK -->
-  <script src="https://sdk.cashfree.com/js/v3/cashfree.js"></script>
-  <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
-
-  <script>
-    tailwind.config = {
-      theme: {
-        extend: {
-          fontFamily: {
-            sans: ['"Plus Jakarta Sans"', 'system-ui', '-apple-system', 'sans-serif'],
-            hand: ['"Caveat"', 'cursive', 'sans-serif'],
-          },
-          colors: {
-            brand: {
-              50: '#f0fdf4',
-              100: '#dcfce7',
-              200: '#bbf7d0',
-              300: '#86efac',
-              400: '#4ade80',
-              500: '#22c55e',
-              600: '#16a34a',
-              700: '#15803d',
-              800: '#0c5836',
-              900: '#064e3b',
-              950: '#022c22',
-            }
-          }
-        }
-      }
-    }
-  </script>
+  <!-- Compiled Tailwind CSS -->
+  <link rel="stylesheet" href="./styles.css">
+  <link rel="preconnect" href="https://www.youtube.com">
+  <script defer src="https://checkout.razorpay.com/v1/checkout.js"></script>
 
   <style>
+    .busy-ring {display:inline-block;width:1.1em;height:1.1em;border:2px solid #ffffff55;border-top-color:white;border-radius:50%;animation:spin .75s linear infinite}
+    @keyframes spin {to{transform:rotate(360deg)}}
+    button[data-caption]:has(.opacity-0) {background:transparent}
+    button[data-caption]:not(:has(.opacity-0))::before {content:attr(data-caption);position:absolute;bottom:2.7rem;left:1rem;font-size:12px;font-weight:700;color:white;text-shadow:0 1px 5px #000}
+    [id^="yt"][id*="Thumb"] {background:#ecf4eb}
+    button[onclick^="toggleCustomVideo"] {background:linear-gradient(transparent 58%,#031e1599)}
+    button[onclick^="toggleCustomVideo"] span:not(.opacity-0):not(.animate-spin) {background:#073f32ed;box-shadow:0 4px 24px #04271e44;border:2px solid white}
+    button[onclick^="toggleCustomVideo"]:hover > span {transform:scale(1.06)}
+    #fastOrderModal button:disabled {opacity:.75;cursor:wait}
+    #codOtpVerificationView {color:#103f30}
+    #codCode:focus {outline:3px solid #a7f3d0}
     * {
       font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
     }
@@ -314,7 +296,7 @@
           <div
             class="w-full flex-shrink-0 snap-center relative aspect-square bg-gradient-to-b from-emerald-50/30 via-white to-emerald-50/20 flex items-center justify-center p-2">
             <img src="./image/gallery_1_hero_pack.jpg" alt="Magical Seeds 6-in-1 Superfood Pouch Pack"
-              class="w-full h-full object-cover rounded-xl filter drop-shadow-md pointer-events-none" loading="eager" />
+              class="w-full h-full object-cover rounded-xl filter drop-shadow-md pointer-events-none" loading="eager" fetchpriority="high" />
           </div>
 
           <!-- Slide 2: Long YouTube Video (16:9 Ratio, Custom Seekbar + Loader, No YT Controls) -->
@@ -324,9 +306,9 @@
                 <div class="absolute inset-x-0 -top-[70px] h-[calc(100%+140px)] pointer-events-none">
                   <div id="ytGalleryVid0" class="w-full h-full"></div>
                 </div>
-                <img id="ytGalleryThumb0" src="https://i.ytimg.com/vi/NuaILYJq2jw/hqdefault.jpg" alt="Magical Seeds Product Video"
+                <img loading="lazy" decoding="async" id="ytGalleryThumb0" src="https://i.ytimg.com/vi/NuaILYJq2jw/hqdefault.jpg" alt="Magical Seeds Product Video"
                   class="absolute inset-0 z-[5] w-full h-full object-cover transition-opacity duration-150 pointer-events-none" />
-                <button type="button" onclick="toggleCustomVideo('gallery', 0)" aria-label="Play or Pause Video"
+                <button type="button" onclick="toggleCustomVideo('gallery', 0)" data-caption="Meet Magical Seeds" aria-label="Play or Pause Video"
                   class="absolute inset-0 z-10 w-full h-full flex items-center justify-center bg-black/5 cursor-pointer">
                   <span id="ytGalleryBtn0"
                     class="w-16 h-16 rounded-full bg-gradient-to-br from-emerald-500 via-emerald-600 to-teal-700 text-white border-2 border-white/80 ring-4 ring-emerald-400/40 shadow-[0_0_24px_rgba(16,185,129,0.85)] flex items-center justify-center text-xl transition-all">
@@ -350,9 +332,9 @@
                 <div class="absolute inset-x-0 -top-[78px] h-[calc(100%+156px)] pointer-events-none">
                   <div id="ytGalleryVid1" class="w-full h-full"></div>
                 </div>
-                <img id="ytGalleryThumb1" src="./image/thumb_short_1_1x1.jpg" alt="6 Power Seeds in 1 Pack"
+                <img loading="lazy" decoding="async" id="ytGalleryThumb1" src="./image/thumb_short_1_1x1.jpg" alt="6 Power Seeds in 1 Pack"
                   class="absolute inset-0 z-[5] w-full h-full object-cover transition-opacity duration-150 pointer-events-none" />
-                <button type="button" onclick="toggleCustomVideo('gallery', 1)" aria-label="Play or Pause Short 1"
+                <button type="button" onclick="toggleCustomVideo('gallery', 1)" data-caption="Six seeds, one mix" aria-label="Play or Pause Short 1"
                   class="absolute inset-0 z-10 w-full h-full flex items-center justify-center bg-black/5 cursor-pointer">
                   <span id="ytGalleryBtn1"
                     class="w-16 h-16 rounded-full bg-gradient-to-br from-emerald-500 via-emerald-600 to-teal-700 text-white border-2 border-white/80 ring-4 ring-emerald-400/40 shadow-[0_0_24px_rgba(16,185,129,0.85)] flex items-center justify-center text-xl transition-all">
@@ -376,9 +358,9 @@
                 <div class="absolute inset-x-0 -top-[78px] h-[calc(100%+156px)] pointer-events-none">
                   <div id="ytGalleryVid2" class="w-full h-full"></div>
                 </div>
-                <img id="ytGalleryThumb2" src="./image/thumb_short_2_1x1.jpg" alt="Rozana Kaise Khayein"
+                <img loading="lazy" decoding="async" id="ytGalleryThumb2" src="./image/thumb_short_2_1x1.jpg" alt="Rozana Kaise Khayein"
                   class="absolute inset-0 z-[5] w-full h-full object-cover transition-opacity duration-150 pointer-events-none" />
-                <button type="button" onclick="toggleCustomVideo('gallery', 2)" aria-label="Play or Pause Short 2"
+                <button type="button" onclick="toggleCustomVideo('gallery', 2)" data-caption="How to enjoy it" aria-label="Play or Pause Short 2"
                   class="absolute inset-0 z-10 w-full h-full flex items-center justify-center bg-black/5 cursor-pointer">
                   <span id="ytGalleryBtn2"
                     class="w-16 h-16 rounded-full bg-gradient-to-br from-emerald-500 via-emerald-600 to-teal-700 text-white border-2 border-white/80 ring-4 ring-emerald-400/40 shadow-[0_0_24px_rgba(16,185,129,0.85)] flex items-center justify-center text-xl transition-all">
@@ -402,9 +384,9 @@
                 <div class="absolute inset-x-0 -top-[78px] h-[calc(100%+156px)] pointer-events-none">
                   <div id="ytGalleryVid3" class="w-full h-full"></div>
                 </div>
-                <img id="ytGalleryThumb3" src="./image/thumb_short_3_1x1.jpg" alt="Why Magical Seeds"
+                <img loading="lazy" decoding="async" id="ytGalleryThumb3" src="./image/thumb_short_3_1x1.jpg" alt="Why Magical Seeds"
                   class="absolute inset-0 z-[5] w-full h-full object-cover transition-opacity duration-150 pointer-events-none" />
-                <button type="button" onclick="toggleCustomVideo('gallery', 3)" aria-label="Play or Pause Short 3"
+                <button type="button" onclick="toggleCustomVideo('gallery', 3)" data-caption="Why Magical Seeds?" aria-label="Play or Pause Short 3"
                   class="absolute inset-0 z-10 w-full h-full flex items-center justify-center bg-black/5 cursor-pointer">
                   <span id="ytGalleryBtn3"
                     class="w-16 h-16 rounded-full bg-gradient-to-br from-emerald-500 via-emerald-600 to-teal-700 text-white border-2 border-white/80 ring-4 ring-emerald-400/40 shadow-[0_0_24px_rgba(16,185,129,0.85)] flex items-center justify-center text-xl transition-all">
@@ -870,9 +852,9 @@
             <div class="absolute inset-x-0 -top-[78px] h-[calc(100%+156px)] pointer-events-none">
               <div id="ytShort0" class="w-full h-full"></div>
             </div>
-            <img id="ytShortThumb0" src="./image/thumb_short_1_9x16.jpg" alt="6 Power Seeds in 1 Pack"
+            <img loading="lazy" decoding="async" id="ytShortThumb0" src="./image/thumb_short_1_9x16.jpg" alt="6 Power Seeds in 1 Pack"
               class="absolute inset-0 z-[5] w-full h-full object-cover transition-opacity duration-150 pointer-events-none" />
-            <button type="button" onclick="toggleCustomVideo('short', 0)" aria-label="Play or Pause Video 1"
+            <button type="button" onclick="toggleCustomVideo('short', 0)" data-caption="Six seeds, one mix" aria-label="Play or Pause Video 1"
               class="absolute inset-0 z-10 w-full h-full flex items-center justify-center bg-black/5 cursor-pointer">
               <span id="ytShortBtn0"
                 class="w-16 h-16 rounded-full bg-gradient-to-br from-emerald-500 via-emerald-600 to-teal-700 text-white border-2 border-white/80 ring-4 ring-emerald-400/40 shadow-[0_0_24px_rgba(16,185,129,0.85)] flex items-center justify-center text-xl transition-all">
@@ -894,9 +876,9 @@
             <div class="absolute inset-x-0 -top-[78px] h-[calc(100%+156px)] pointer-events-none">
               <div id="ytShort1" class="w-full h-full"></div>
             </div>
-            <img id="ytShortThumb1" src="./image/thumb_short_2_9x16.jpg" alt="Rozana Kaise Khayein"
+            <img loading="lazy" decoding="async" id="ytShortThumb1" src="./image/thumb_short_2_9x16.jpg" alt="Rozana Kaise Khayein"
               class="absolute inset-0 z-[5] w-full h-full object-cover transition-opacity duration-150 pointer-events-none" />
-            <button type="button" onclick="toggleCustomVideo('short', 1)" aria-label="Play or Pause Video 2"
+            <button type="button" onclick="toggleCustomVideo('short', 1)" data-caption="How to enjoy it" aria-label="Play or Pause Video 2"
               class="absolute inset-0 z-10 w-full h-full flex items-center justify-center bg-black/5 cursor-pointer">
               <span id="ytShortBtn1"
                 class="w-16 h-16 rounded-full bg-gradient-to-br from-emerald-500 via-emerald-600 to-teal-700 text-white border-2 border-white/80 ring-4 ring-emerald-400/40 shadow-[0_0_24px_rgba(16,185,129,0.85)] flex items-center justify-center text-xl transition-all">
@@ -918,9 +900,9 @@
             <div class="absolute inset-x-0 -top-[78px] h-[calc(100%+156px)] pointer-events-none">
               <div id="ytShort2" class="w-full h-full"></div>
             </div>
-            <img id="ytShortThumb2" src="./image/thumb_short_3_9x16.jpg" alt="Why Magical Seeds"
+            <img loading="lazy" decoding="async" id="ytShortThumb2" src="./image/thumb_short_3_9x16.jpg" alt="Why Magical Seeds"
               class="absolute inset-0 z-[5] w-full h-full object-cover transition-opacity duration-150 pointer-events-none" />
-            <button type="button" onclick="toggleCustomVideo('short', 2)" aria-label="Play or Pause Video 3"
+            <button type="button" onclick="toggleCustomVideo('short', 2)" data-caption="Why Magical Seeds?" aria-label="Play or Pause Video 3"
               class="absolute inset-0 z-10 w-full h-full flex items-center justify-center bg-black/5 cursor-pointer">
               <span id="ytShortBtn2"
                 class="w-16 h-16 rounded-full bg-gradient-to-br from-emerald-500 via-emerald-600 to-teal-700 text-white border-2 border-white/80 ring-4 ring-emerald-400/40 shadow-[0_0_24px_rgba(16,185,129,0.85)] flex items-center justify-center text-xl transition-all">
@@ -943,9 +925,9 @@
           <div class="absolute inset-x-0 -top-[70px] h-[calc(100%+140px)] pointer-events-none">
             <div id="ytShort3" class="w-full h-full"></div>
           </div>
-          <img id="ytShortThumb3" src="https://i.ytimg.com/vi/NuaILYJq2jw/hqdefault.jpg" alt="Magical Seeds Full Video"
+          <img loading="lazy" decoding="async" id="ytShortThumb3" src="https://i.ytimg.com/vi/NuaILYJq2jw/hqdefault.jpg" alt="Magical Seeds Full Video"
             class="absolute inset-0 z-[5] w-full h-full object-cover transition-opacity duration-150 pointer-events-none" />
-          <button type="button" onclick="toggleCustomVideo('short', 3)" aria-label="Play or Pause Full Video"
+          <button type="button" onclick="toggleCustomVideo('short', 3)" data-caption="Meet Magical Seeds" aria-label="Play or Pause Full Video"
             class="absolute inset-0 z-10 w-full h-full flex items-center justify-center bg-black/5 cursor-pointer">
             <span id="ytShortBtn3"
               class="w-16 h-16 rounded-full bg-gradient-to-br from-emerald-500 via-emerald-600 to-teal-700 text-white border-2 border-white/80 ring-4 ring-emerald-400/40 shadow-[0_0_24px_rgba(16,185,129,0.85)] flex items-center justify-center text-xl transition-all">
@@ -1450,7 +1432,10 @@
             </div>
           </div>
 
-          <!-- Submit Order CTA -->
+          <label class="flex items-center gap-2 text-xs text-gray-700">
+            <input type="checkbox" id="whatsappUpdates" class="accent-emerald-700">
+            Send me order and delivery updates on WhatsApp (optional)
+          </label>
           <button type="submit" id="orderSubmitBtn"
             class="w-full cta-green-btn text-white font-extrabold py-3.5 px-4 rounded-xl text-sm flex items-center justify-center gap-2 shadow-md cursor-pointer">
             <span id="submitBtnText">CONFIRM ORDER (CASH ON DELIVERY)</span>
@@ -1458,6 +1443,18 @@
           </button>
         </form>
 
+        <section id="codOtpVerificationView" class="hidden text-center space-y-4 py-6">
+          <i class="fa-brands fa-whatsapp text-4xl text-emerald-700"></i>
+          <h2 class="text-xl font-bold">Verify your COD order</h2>
+          <p class="text-sm">Enter the WhatsApp code sent to <strong id="otpPhoneDisplay"></strong>. It expires in 5 minutes.</p>
+          <form onsubmit="event.preventDefault();verifyCodOtpAndPlaceOrder()" class="space-y-4">
+            <input id="codCode" aria-label="Four-digit WhatsApp code" required inputmode="numeric" autocomplete="one-time-code" maxlength="4" pattern="[0-9]{4}" placeholder="0000" class="w-full rounded-xl border border-emerald-300 text-center text-2xl tracking-[.45em] p-3">
+            <p role="alert" id="otpError" class="text-sm text-red-700"></p>
+            <button id="verifyOtpBtn" class="cta-green-btn w-full rounded-xl py-3 text-white font-bold">Verify &amp; confirm order</button>
+          </form>
+          <button id="resendOtpBtn" class="text-sm text-emerald-800 disabled:opacity-50" onclick="resendCodOtp()">Resend code <span id="otpCountdownSpan"></span></button>
+          <button id="editCod" class="block mx-auto underline text-sm" onclick="backToEditOrderForm()">Edit details</button>
+        </section>
         <!-- Order Success View (Hidden by default) -->
         <div id="orderSuccessView" class="hidden text-center space-y-4 py-4">
           <div
@@ -1530,16 +1527,8 @@
     let galleryScrollSettleTimer = null;
 
     function handleGallerySlideChange(realIndex) {
-      if (typeof galleryPlayers === "undefined") return;
-      galleryPlayers.forEach((player, idx) => {
-        if (!player || typeof player.pauseVideo !== "function") return;
-        if (realIndex === idx + 1) {
-          setLoaderState("gallery", idx);
-          player.playVideo();
-        } else {
-          player.pauseVideo();
-        }
-      });
+      if (pendingPlay?.type==="gallery" && pendingPlay.idx+1!==realIndex) cancelPending();
+      galleryPlayers.forEach((p,i)=>{ if(i+1!==realIndex) p.pauseVideo?.(); });
     }
 
     function updateDots(realIndex, triggerVideo = false) {
@@ -1763,7 +1752,7 @@
         if (selectedPaymentMode === "ONLINE") {
           submitBtnText.innerText = `PAY ONLINE & GET ₹20 EXTRA OFF (₹${tier.online})`;
         } else {
-          submitBtnText.innerText = `CONFIRM ORDER (CASH ON DELIVERY - ₹${tier.cod})`;
+          submitBtnText.innerText = `SEND WHATSAPP OTP (COD - ₹${tier.cod})`;
         }
       }
     }
@@ -1774,12 +1763,7 @@
       loadSavedAddress();
       setPaymentMethod(selectedPaymentMode);
       updateCalculatedPrices();
-      isSubmittingFastOrder = false;
-      const submitBtn = document.getElementById("orderSubmitBtn");
-      if (submitBtn) {
-        submitBtn.disabled = false;
-        submitBtn.classList.remove("opacity-70", "cursor-not-allowed");
-      }
+
     }
 
     function openFastOrderModalWith(method) {
@@ -1789,12 +1773,7 @@
 
     function closeFastOrderModal() {
       document.getElementById("fastOrderModal").classList.add("hidden");
-      isSubmittingFastOrder = false;
-      const submitBtn = document.getElementById("orderSubmitBtn");
-      if (submitBtn) {
-        submitBtn.disabled = false;
-        submitBtn.classList.remove("opacity-70", "cursor-not-allowed");
-      }
+
     }
 
     // LocalStorage Address Auto-Save
@@ -1873,12 +1852,15 @@
 
     async function requestOtp(order) {
       const result = await checkoutApi("", order);
+      if (!result.otp_required) throw Error("Unexpected checkout response. Check order "+result.order_id+" with support before retrying.");
       pendingCodOrder = {...order, order_id:result.order_id};
       document.getElementById("otpPhoneDisplay").textContent = "+91 " + order.phone;
-      for (let i=1;i<=4;i++) document.getElementById("otpDigit"+i).value="";
+      document.getElementById("codCode").value="";
+      document.getElementById("otpError").textContent="";
       document.getElementById("fastOrderForm").classList.add("hidden");
       document.getElementById("codOtpVerificationView").classList.remove("hidden");
       startOtpCountdown(30);
+      document.getElementById("codCode").focus?.();
     }
 
     async function resendCodOtp() {
@@ -1891,6 +1873,8 @@
 
     function finishCheckout(order, result) {
       if (result.order_id!==order.order_id) throw Error("Order mismatch");
+      clearInterval(otpCountdownInterval);
+      document.getElementById("codOtpVerificationView").classList.add("hidden");
       pendingCodOrder=null;
       showOrderSuccess({order_id:result.order_id, product:{tier:PRICING_TIERS[order.pack].title},
         pricing:{total:order.total}}, "Please track my order "+result.order_id);
@@ -1905,7 +1889,7 @@
       const span = document.getElementById("otpCountdownSpan");
       const btn = document.getElementById("resendOtpBtn");
       if (btn) btn.disabled = true;
-
+      span.innerText = "(30s)";
       otpCountdownInterval = setInterval(() => {
         remaining--;
         if (span) span.innerText = `(${remaining}s)`;
@@ -1919,41 +1903,21 @@
 
 
     function backToEditOrderForm() {
+      if(isSubmittingCodOrder)return;
+      clearInterval(otpCountdownInterval);
+      pendingCodOrder=null;
       document.getElementById("codOtpVerificationView").classList.add("hidden");
       document.getElementById("fastOrderForm").classList.remove("hidden");
     }
 
-    function focusNextInput(curr, nextId) {
-      if (curr.value.length >= 1 && nextId) {
-        document.getElementById(nextId)?.focus();
-      }
-    }
-
     let isSubmittingCodOrder = false;
-
-    function checkAndAutoSubmitOtp() {
-      const o1 = document.getElementById("otpDigit1")?.value || "";
-      const o2 = document.getElementById("otpDigit2")?.value || "";
-      const o3 = document.getElementById("otpDigit3")?.value || "";
-      const o4 = document.getElementById("otpDigit4")?.value || "";
-      if (o1 && o2 && o3 && o4 && !isSubmittingCodOrder) {
-        verifyCodOtpAndPlaceOrder();
-      }
-    }
-
-
     async function verifyCodOtpAndPlaceOrder() {
       if (isSubmittingCodOrder) return;
 
       const btn = document.getElementById("verifyOtpBtn");
       const origText = btn ? btn.innerHTML : "VERIFY & CONFIRM COD ORDER";
 
-      const enteredOtp = [
-        document.getElementById("otpDigit1")?.value,
-        document.getElementById("otpDigit2")?.value,
-        document.getElementById("otpDigit3")?.value,
-        document.getElementById("otpDigit4")?.value
-      ].join("").trim();
+      const enteredOtp = document.getElementById("codCode").value.trim();
 
       if (!/^\d{4}$/.test(enteredOtp)) return alert("Enter the four-digit OTP");
 
@@ -1975,13 +1939,13 @@
         finishCheckout(order,result);
       } catch (err) {
         console.error("Order placement error:", err);
-        alert("Error confirming order: " + (err.message || "Please try again."));
+        document.getElementById("otpError").textContent=err.message;
       } finally {
         if (btn) {
           btn.disabled = false;
           btn.innerHTML = origText;
         }
-        setTimeout(() => { isSubmittingCodOrder = false; }, 3000);
+        isSubmittingCodOrder=false;
       }
     }
 
@@ -2024,19 +1988,18 @@
       const tier = PRICING_TIERS[selectedQty] || PRICING_TIERS[1];
       const total = selectedPaymentMode === "ONLINE" ? tier.online : tier.cod;
 
-      const order = {whatsappUpdates:true,name,phone,house,area,pincode,cityState,total,pack:Number(selectedQty),method:selectedPaymentMode};
+      const order = {whatsappUpdates:document.getElementById("whatsappUpdates").checked===true,name,phone,house,area,pincode,cityState,total,pack:Number(selectedQty),method:selectedPaymentMode};
       const btn=document.getElementById("orderSubmitBtn");
       isSubmittingFastOrder=true;
-      if (btn) btn.disabled=true;
+      const label=btn?.innerHTML;
+      if (btn) {btn.disabled=true; btn.innerHTML='<span class="busy-ring"></span>'+(order.method==="COD"?"Sending WhatsApp code…":"Opening secure payment…");}
       function unlock() {
         isSubmittingFastOrder=false;
-        if (btn) btn.disabled=false;
+        if (btn) {btn.disabled=false;btn.innerHTML=label;updateCalculatedPrices();}
       }
       try {
         if (order.method==="COD") {
-          const result=await checkoutApi("",order);
-          order.order_id=result.order_id;
-          finishCheckout(order,result);
+          await requestOtp(order);
           unlock();
           return;
         }
@@ -2115,11 +2078,60 @@
       return `${m}:${r < 10 ? "0" : ""}${r}`;
     }
 
-    (function loadYouTubeAPI() {
-      const tag = document.createElement("script");
-      tag.src = "https://www.youtube.com/iframe_api";
-      document.head.appendChild(tag);
-    })();
+    let pendingPlay, apiTag, playTimeout;
+    function cancelPending(failed=false) {
+      clearTimeout(playTimeout);
+      if (!pendingPlay) return;
+      const {type,idx}=pendingPlay;
+      pendingPlay=null;
+      const btn=document.getElementById(getElPrefix(type)+"Btn"+idx);
+      btn.className=PLAY_BTN_CLASS;
+      btn.innerHTML=failed ? '<span class="text-xs">Retry</span>' : '<i class="fa-solid fa-play"></i>';
+    }
+    // Prepare the first gallery video and the next visible clip without playing either.
+    let warmTarget;
+    const allowWarmup = !navigator.connection?.saveData &&
+      !/2g/.test(navigator.connection?.effectiveType || "");
+    function prepareVideo(type,idx) {
+      if (!allowWarmup || pendingPlay || document.hidden) return;
+      warmTarget={type,idx};
+      startVideo(type,idx,true);
+    }
+    function startVideo(type,idx,prepareOnly=false) {
+      if (!window.YT?.Player) {
+        if (!apiTag) {
+          apiTag=document.createElement("script");
+          apiTag.src="https://www.youtube.com/iframe_api";
+          apiTag.onerror=()=>{apiTag.remove();apiTag=null;cancelPending(true)};
+          document.head.appendChild(apiTag);
+        }
+        return;
+      }
+      const gallery=type==="gallery";
+      const list=gallery?galleryPlayers:shortPlayers;
+      const videoId=(gallery?galleryVideoIds:shortVideoIds)[idx];
+      const active=()=>pendingPlay?.type===type && pendingPlay.idx===idx;
+      if (list[idx]) {
+        if (!prepareOnly) list[idx].playVideo?.();
+        return;
+      }
+      list[idx]=new YT.Player((gallery?"ytGalleryVid":"ytShort")+idx,{
+        videoId,playerVars:{origin:location.origin,controls:0,rel:0,playsinline:1,loop:1,playlist:videoId},
+        events:{
+          onReady:e=>{if(active()) e.target.playVideo()},
+          onAutoplayBlocked:()=>{if(active()) cancelPending(true)},
+          onError:()=>{if(active()) cancelPending(true);else updateVideoUI(type,idx,0)},
+          onStateChange:e=>{
+            if(e.data===1){
+              if(pendingPlay && !active()) return e.target.pauseVideo();
+              cancelPending();
+              pauseAllVideosExcept(type,idx);
+            }
+            if(!active() || e.data===3) updateVideoUI(type,idx,e.data);
+          }
+        }
+      });
+    }
 
     function pauseAllVideosExcept(type, index) {
       galleryPlayers.forEach((p, i) => {
@@ -2131,37 +2143,8 @@
     }
 
     window.onYouTubeIframeAPIReady = function () {
-      const playerVarsFor = (videoId) => ({
-        controls: 0, modestbranding: 1, rel: 0, playsinline: 1,
-        fs: 0, disablekb: 1, iv_load_policy: 3, loop: 1, playlist: videoId
-      });
-
-      galleryVideoIds.forEach((videoId, idx) => {
-        galleryPlayers[idx] = new YT.Player(`ytGalleryVid${idx}`, {
-          videoId: videoId,
-          playerVars: playerVarsFor(videoId),
-          events: {
-            onStateChange: (e) => {
-              updateVideoUI("gallery", idx, e.data);
-              if (e.data === YT.PlayerState.PLAYING) pauseAllVideosExcept("gallery", idx);
-            }
-          }
-        });
-      });
-
-      shortVideoIds.forEach((videoId, idx) => {
-        shortPlayers[idx] = new YT.Player(`ytShort${idx}`, {
-          videoId: videoId,
-          playerVars: playerVarsFor(videoId),
-          events: {
-            onStateChange: (e) => {
-              updateVideoUI("short", idx, e.data);
-              if (e.data === YT.PlayerState.PLAYING) pauseAllVideosExcept("short", idx);
-            }
-          }
-        });
-      });
-
+      if(pendingPlay) startVideo(pendingPlay.type,pendingPlay.idx);
+      else if(warmTarget) prepareVideo(warmTarget.type,warmTarget.idx);
       // Sync custom seekbars + ensure spinner/thumbnail hide immediately when PLAYING
       setInterval(() => {
         const syncGroup = (players, type) => {
@@ -2194,16 +2177,29 @@
       }, 250);
     };
 
+    if (allowWarmup) {
+      prepareVideo("gallery",0);
+      if ("IntersectionObserver" in window) {
+        const nearby = new IntersectionObserver(entries=>{
+          for (const entry of entries) {
+            if (!entry.isIntersecting) continue;
+            const [,group,num]=entry.target.id.match(/^yt(Gallery|Short)Thumb(\d+)$/);
+            prepareVideo(group.toLowerCase(),Number(num));
+          }
+        },{rootMargin:"240px 0px",threshold:0.45});
+        document.querySelectorAll('img[id^="yt"][id*="Thumb"]').forEach(img=>nearby.observe(img));
+      }
+    }
+
     function toggleCustomVideo(type, idx) {
       const p = type === "gallery" ? galleryPlayers[idx] : shortPlayers[idx];
-      if (!p || typeof p.getPlayerState !== "function") return;
-      if (p.getPlayerState() === YT.PlayerState.PLAYING) {
-        p.pauseVideo();
-      } else {
-        pauseAllVideosExcept(type, idx);
-        setLoaderState(type, idx);
-        p.playVideo();
-      }
+      cancelPending();
+      if (p?.getPlayerState?.()===1) return p.pauseVideo();
+      pauseAllVideosExcept(type,idx);
+      pendingPlay={type,idx};
+      setLoaderState(type,idx);
+      playTimeout=setTimeout(()=>cancelPending(true),20000);
+      startVideo(type,idx);
     }
 
     function seekCustomVideo(type, idx, pct) {
